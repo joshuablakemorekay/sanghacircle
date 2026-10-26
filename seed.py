@@ -17,7 +17,7 @@ PEOPLE = [
     ("sumana", "Sister Sumana", "nun", "", "Theravada – Sri Lankan"),
     ("dhammika", "Samanera Dhammika", "novice", "Riverside Forest Vihara", "Thai Forest Tradition"),
     ("sarah", "Sarah Jones", "laywoman", "Riverside Forest Vihara", "Theravada – Thai"),
-    ("tom", "Tom Patel", "layman", "", "Still exploring"),
+    ("tom", "Tom Patel", "layman", "", ""),
     ("lin", "Lin Chen", "friend", "", ""),
 ]
 

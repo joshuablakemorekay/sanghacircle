@@ -308,3 +308,14 @@ def test_add_missing_columns_upgrades_an_old_database(app):
     db.session.commit()
     add_missing_columns()
     assert "approved" in {c["name"] for c in inspect(db.engine).get_columns("group")}
+
+
+def test_starter_monasteries_fill_an_empty_site_only_once(app):
+    from starter_monasteries import STARTER_MONASTERIES, add_starter_monasteries
+    add_starter_monasteries()
+    assert Group.query.filter_by(kind="monastery").count() == len(STARTER_MONASTERIES)
+
+    db.session.delete(Group.query.filter_by(slug="amaravati").one())  # an admin removes one
+    db.session.commit()
+    add_starter_monasteries()  # the next restart must not bring it back
+    assert Group.query.filter_by(slug="amaravati").first() is None

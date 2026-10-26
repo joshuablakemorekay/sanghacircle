@@ -31,35 +31,21 @@ MONASTIC_ROLES = {"monk", "nun", "novice"}
 
 # The only traditions a member can pick, grouped for the dropdown. Kept as a
 # fixed list so profiles stay meaningful and searchable. To add one, add it here.
+# For now SanghaCircle starts with the Theravada world only; Mahayana and
+# Vajrayana can be added back here later.
 TRADITIONS = [
-    ("Theravada", [
+    ("Forest traditions", [
         "Thai Forest Tradition",
+        "Sri Lankan Forest Tradition",
+        "Burmese Forest Tradition",
+    ]),
+    ("Theravada", [
         "Theravada – Thai",
         "Theravada – Sri Lankan",
         "Theravada – Burmese",
         "Theravada – Cambodian",
         "Theravada – Lao",
         "Theravada – other",
-    ]),
-    ("Mahayana", [
-        "Zen / Chan / Seon / Thiền",
-        "Pure Land",
-        "Nichiren",
-        "Tiantai / Tendai",
-        "Mahayana – other",
-    ]),
-    ("Vajrayana", [
-        "Tibetan – Gelug",
-        "Tibetan – Kagyu",
-        "Tibetan – Nyingma",
-        "Tibetan – Sakya",
-        "Shingon",
-        "Vajrayana – other",
-    ]),
-    ("Other", [
-        "Triratna",
-        "Non-sectarian",
-        "Still exploring",
     ]),
 ]
 TRADITION_NAMES = {name for _, names in TRADITIONS for name in names}
