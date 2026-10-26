@@ -302,13 +302,43 @@ def test_new_monastery_waits_for_admin(client):
     assert b'value="Hilltop Wat"' in client.get("/profile/edit").data
 
 
-def test_add_missing_columns_upgrades_an_old_database(app):
-    from sqlalchemy import inspect, text
-    from app import add_missing_columns
-    db.session.execute(text('ALTER TABLE "group" DROP COLUMN approved'))
-    db.session.commit()
-    add_missing_columns()
-    assert "approved" in {c["name"] for c in inspect(db.engine).get_columns("group")}
+def test_migrations_build_the_same_schema_as_the_models(app):
+    from sqlalchemy import inspect
+    tables = set(inspect(db.engine).get_table_names()) - {"alembic_version"}
+    assert tables == set(db.metadata.tables)
+    for name, table in db.metadata.tables.items():
+        columns = {c["name"] for c in inspect(db.engine).get_columns(name)}
+        assert columns == {c.name for c in table.columns}, name
+
+
+def test_database_from_before_migrations_is_adopted_not_rebuilt(tmp_path):
+    """The live database was made by create_all(). Upgrading must keep its data,
+    add any columns it lacks, and drop the old free-text monastery column."""
+    from sqlalchemy import create_engine, inspect, text
+    path = tmp_path / "old.db"
+    engine = create_engine(f"sqlite:///{path}")
+    with engine.begin() as conn:
+        conn.execute(text('CREATE TABLE "user" (id INTEGER PRIMARY KEY, email VARCHAR(255) NOT NULL, '
+                          'password_hash VARCHAR(255) NOT NULL, display_name VARCHAR(120) NOT NULL, '
+                          'role VARCHAR(20) NOT NULL, tradition VARCHAR(120), monastery VARCHAR(160), '
+                          'location VARCHAR(120), bio TEXT, vassa INTEGER, is_admin BOOLEAN, '
+                          'status VARCHAR(20) NOT NULL, created_at DATETIME)'))
+        conn.execute(text('CREATE TABLE "group" (id INTEGER PRIMARY KEY, name VARCHAR(120) NOT NULL, '
+                          'slug VARCHAR(140) NOT NULL, description TEXT, kind VARCHAR(20) NOT NULL, '
+                          'monastics_only BOOLEAN, created_by INTEGER, created_at DATETIME)'))
+        conn.execute(text("INSERT INTO \"user\" (email, password_hash, display_name, role, status, monastery) "
+                          "VALUES ('old@example.com', 'x', 'Old Member', 'monk', 'active', 'Some Wat')"))
+    engine.dispose()
+
+    old_app = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": f"sqlite:///{path}",
+                          "RATELIMIT_ENABLED": False})
+    with old_app.app_context():
+        user_columns = {c["name"] for c in inspect(db.engine).get_columns("user")}
+        assert "consented_at" in user_columns and "monastery" not in user_columns
+        assert User.query.one().display_name == "Old Member"  # data survived
+        version = db.session.execute(text("SELECT version_num FROM alembic_version")).scalar()
+        assert version == "b7c1e2d4f901"
+        db.engine.dispose()
 
 
 def test_starter_monasteries_fill_an_empty_site_only_once(app):
@@ -359,29 +389,14 @@ def test_admin_can_erase_an_account_and_everything_in_it(client):
 
 # ---------- Engineering pass ----------
 
-def test_feed_query_count_does_not_grow_with_posts(app, client):
-    """Guards the batched loading: 20 posts must not mean 20+ extra database trips."""
-    from sqlalchemy import event
-    people = [make_user(f"Poster {i}") for i in range(5)]
-    for i in range(20):
-        db.session.add(Post(author_id=people[i % 5].id, body=f"post {i}"))
-    db.session.commit()
-    for post in Post.query.all():
-        db.session.add(Comment(post_id=post.id, author_id=people[0].id, body="nice"))
-    db.session.commit()
-    login(client, people[0])
-    db.session.expire_all()
-
-    count = 0
-
-    def counter(*args):
-        nonlocal count
-        count += 1
-
-    event.listen(db.engine, "before_cursor_execute", counter)
-    client.get("/?tab=everyone")
-    event.remove(db.engine, "before_cursor_execute", counter)
-    assert count < 20, count
+def test_login_is_limited_after_ten_tries():
+    limited = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+                          "WTF_CSRF_ENABLED": False, "RATELIMIT_ENABLED": True})
+    client = limited.test_client()
+    for _ in range(10):
+        assert client.post("/login", data={"email": "x@example.com", "password": "wrong"}).status_code == 200
+    response = client.post("/login", data={"email": "x@example.com", "password": "wrong"})
+    assert response.status_code == 429 and b"Please wait" in response.data
 
 
 def test_member_can_delete_their_own_account(client):
@@ -406,11 +421,26 @@ def test_only_admin_cannot_delete_themselves(client):
     assert db.session.get(User, admin.id) is not None
 
 
-def test_login_is_limited_after_ten_tries():
-    limited = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
-                          "WTF_CSRF_ENABLED": False, "RATELIMIT_ENABLED": True})
-    client = limited.test_client()
-    for _ in range(10):
-        assert client.post("/login", data={"email": "x@example.com", "password": "wrong"}).status_code == 200
-    response = client.post("/login", data={"email": "x@example.com", "password": "wrong"})
-    assert response.status_code == 429 and b"Please wait" in response.data
+def test_feed_query_count_does_not_grow_with_posts(app, client):
+    """Guards the batched loading: 20 posts must not mean 20+ extra database trips."""
+    from sqlalchemy import event
+    people = [make_user(f"Poster {i}") for i in range(5)]
+    for i in range(20):
+        db.session.add(Post(author_id=people[i % 5].id, body=f"post {i}"))
+    db.session.commit()
+    for post in Post.query.all():
+        db.session.add(Comment(post_id=post.id, author_id=people[0].id, body="nice"))
+    db.session.commit()
+    login(client, people[0])
+    db.session.expire_all()
+
+    count = 0
+
+    def counter(*args):
+        nonlocal count
+        count += 1
+
+    event.listen(db.engine, "before_cursor_execute", counter)
+    client.get("/?tab=everyone")
+    event.remove(db.engine, "before_cursor_execute", counter)
+    assert count < 20, count

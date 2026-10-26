@@ -7,6 +7,7 @@ from datetime import datetime
 
 from flask import Flask, flash, redirect, render_template, url_for
 from flask_login import LoginManager, current_user, logout_user
+from flask_migrate import Migrate, stamp, upgrade
 from flask_wtf.csrf import CSRFProtect
 from sqlalchemy import inspect, text
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -15,6 +16,7 @@ from models import REACTIONS, ROLES, TRADITIONS, Message, Notification, User, db
 from routes import limiter
 
 csrf = CSRFProtect()
+migrate = Migrate(render_as_batch=True)  # batch mode lets SQLite alter tables too
 login_manager = LoginManager()
 login_manager.login_view = "auth.login"
 login_manager.login_message = "Please log in to continue."
@@ -56,22 +58,35 @@ def nice_date(value):
     return value.strftime("%a %d %b %Y, %H:%M")
 
 
-# Columns added after the live database was first created. db.create_all() makes
-# missing tables but never changes existing ones, so we add these by hand.
-NEW_COLUMNS = {
+# Changes to the database's structure now live in migrations/versions, one file per
+# change, and run in order. The first one ("baseline") describes the schema as it
+# stood when migrations were introduced.
+BASELINE_REVISION = "3a63075a0618"
+
+# Before migrations, new columns were added by hand at startup. A database from
+# that time may be missing some of these, so they're filled in before it is marked
+# as matching the baseline.
+PRE_MIGRATION_COLUMNS = {
     "user": {"monastery_id": "INTEGER", "consented_at": "TIMESTAMP"},
     "group": {"approved": "BOOLEAN NOT NULL DEFAULT TRUE"},
 }
 
 
-def add_missing_columns():
+def upgrade_database():
+    """Bring the database up to the newest migration."""
     inspector = inspect(db.engine)
-    for table, columns in NEW_COLUMNS.items():
-        existing = {c["name"] for c in inspector.get_columns(table)}
-        for name, definition in columns.items():
-            if name not in existing:
-                db.session.execute(text(f'ALTER TABLE "{table}" ADD COLUMN {name} {definition}'))
-    db.session.commit()
+    tables = inspector.get_table_names()
+    if "user" in tables and "alembic_version" not in tables:
+        # Built before migrations existed: its tables are already there, so record
+        # it as being at the baseline rather than trying to create them again.
+        for table, columns in PRE_MIGRATION_COLUMNS.items():
+            existing = {c["name"] for c in inspector.get_columns(table)}
+            for name, definition in columns.items():
+                if name not in existing:
+                    db.session.execute(text(f'ALTER TABLE "{table}" ADD COLUMN {name} {definition}'))
+        db.session.commit()
+        stamp(revision=BASELINE_REVISION)
+    upgrade()
 
 
 def create_app(test_config=None):
@@ -96,6 +111,7 @@ def create_app(test_config=None):
     csrf.init_app(app)
     login_manager.init_app(app)
     limiter.init_app(app)
+    migrate.init_app(app, db, directory=os.path.join(app.root_path, "migrations"))
 
     @app.errorhandler(429)
     def too_many_attempts(error):
@@ -138,8 +154,7 @@ def create_app(test_config=None):
         }
 
     with app.app_context():
-        db.create_all()
-        add_missing_columns()
+        upgrade_database()
         if not app.config.get("TESTING"):
             from starter_monasteries import add_starter_monasteries
             add_starter_monasteries()
