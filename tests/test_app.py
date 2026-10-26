@@ -2,7 +2,7 @@
 import pytest
 
 from app import create_app
-from models import Connection, Event, Group, GroupMember, InviteCode, Message, Notification, Post, User, db
+from models import Comment, Connection, Event, Group, GroupMember, InviteCode, Message, Notification, Post, User, db
 
 
 @pytest.fixture
@@ -354,3 +354,30 @@ def test_admin_can_erase_an_account_and_everything_in_it(client):
     assert db.session.get(User, leaver.id) is None
     assert Post.query.count() == 0 and Message.query.count() == 0
     assert Connection.query.count() == 0 and Notification.query.count() == 0
+
+
+# ---------- Engineering pass ----------
+
+def test_feed_query_count_does_not_grow_with_posts(app, client):
+    """Guards the batched loading: 20 posts must not mean 20+ extra database trips."""
+    from sqlalchemy import event
+    people = [make_user(f"Poster {i}") for i in range(5)]
+    for i in range(20):
+        db.session.add(Post(author_id=people[i % 5].id, body=f"post {i}"))
+    db.session.commit()
+    for post in Post.query.all():
+        db.session.add(Comment(post_id=post.id, author_id=people[0].id, body="nice"))
+    db.session.commit()
+    login(client, people[0])
+    db.session.expire_all()
+
+    count = 0
+
+    def counter(*args):
+        nonlocal count
+        count += 1
+
+    event.listen(db.engine, "before_cursor_execute", counter)
+    client.get("/?tab=everyone")
+    event.remove(db.engine, "before_cursor_execute", counter)
+    assert count < 20, count

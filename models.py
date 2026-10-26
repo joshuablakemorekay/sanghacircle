@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from flask_login import UserMixin
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import or_
+from sqlalchemy.orm import selectinload
 from werkzeug.security import check_password_hash, generate_password_hash
 
 db = SQLAlchemy()
@@ -253,6 +254,18 @@ class Post(db.Model):
 
     def reaction_of(self, user):
         return next((r.kind for r in self.reactions if r.user_id == user.id), None)
+
+
+def with_post_details(query):
+    """Fetch everything a post card shows (author, group, comments and their
+    authors, reactions) in a few batched queries, instead of the page asking the
+    database again for every post as it draws it."""
+    return query.options(
+        selectinload(Post.author),
+        selectinload(Post.group),
+        selectinload(Post.comments).selectinload(Comment.author),
+        selectinload(Post.reactions),
+    )
 
 
 def can_view_post(user, post):

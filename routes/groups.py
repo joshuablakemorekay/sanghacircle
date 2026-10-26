@@ -4,7 +4,8 @@ import re
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from models import GROUP_KINDS, Event, Group, GroupMember, Post, User, db, find_monastery, now, notify
+from models import (GROUP_KINDS, Event, Group, GroupMember, Post, User, db, find_monastery, now, notify,
+                    with_post_details)
 from routes import clean
 
 bp = Blueprint("groups", __name__, url_prefix="/groups")
@@ -72,7 +73,8 @@ def view(slug):
     can_see = group.content_visible_to(current_user)
     posts, events = [], []
     if can_see:
-        posts = Post.query.filter_by(group_id=group.id).order_by(Post.created_at.desc()).limit(50).all()
+        posts = with_post_details(Post.query.filter_by(group_id=group.id)) \
+            .order_by(Post.created_at.desc()).limit(50).all()
         events = Event.query.filter(Event.group_id == group.id,
                                     (Event.starts_at.is_(None)) | (Event.starts_at >= now())) \
             .order_by(Event.starts_at).limit(5).all()

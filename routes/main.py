@@ -6,7 +6,7 @@ from sqlalchemy import and_, or_
 from models import (REACTIONS, ROLES, Comment, Connection, Group, GroupMember, Notification, Post,
                     Reaction, Report, User, can_view_post, connected_ids, connection_between, db,
                     approved_monasteries, find_monastery, notify, set_home_monastery,
-                    valid_tradition)
+                    valid_tradition, with_post_details)
 from routes import clean
 
 bp = Blueprint("main", __name__)
@@ -38,7 +38,7 @@ def feed():
             and_(Post.group_id.is_(None), Post.author_id.in_(people)),
             Post.group_id.in_(current_user.group_ids() or {0}),
         ))
-    posts = query.order_by(Post.created_at.desc()).limit(50).all()
+    posts = with_post_details(query).order_by(Post.created_at.desc()).limit(50).all()
     return render_template("feed.html", posts=posts, tab=tab, suggestions=suggestions(4))
 
 
@@ -146,7 +146,7 @@ def profile(user_id):
     person = db.get_or_404(User, user_id)
     if person.status != "active" and not current_user.is_admin:
         abort(404)
-    posts = [p for p in Post.query.filter_by(author_id=person.id)
+    posts = [p for p in with_post_details(Post.query.filter_by(author_id=person.id))
              .order_by(Post.created_at.desc()).limit(50) if can_view_post(current_user, p)]
     link = connection_between(current_user.id, person.id)
     circle_size = len(connected_ids(person.id))
