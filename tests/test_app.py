@@ -231,3 +231,14 @@ def test_pages_load(client):
                 "/events/new", "/messages/", "/notifications", "/search?q=vis",
                 f"/u/{user.id}", "/profile/edit"]:
         assert client.get(url).status_code == 200, url
+
+
+def test_admin_email_stops_a_stranger_claiming_admin(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_EMAIL", "owner@example.com")
+    register(client, email="stranger@example.com")
+    stranger = User.query.one()
+    assert not stranger.is_admin and stranger.status == "pending"
+
+    register(client, email="Owner@example.com")
+    owner = User.query.filter_by(email="owner@example.com").one()
+    assert owner.is_admin and owner.status == "active"

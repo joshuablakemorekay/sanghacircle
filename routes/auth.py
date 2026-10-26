@@ -3,6 +3,8 @@
 New members join with an invite code (instant access) or ask to join and
 wait for an admin to approve them. The very first account becomes the admin.
 """
+import os
+
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
@@ -50,8 +52,12 @@ def register():
                     monastery=clean(form.get("monastery"), 160))
         user.set_password(password)
 
-        first_user = User.query.count() == 0
-        if first_user:
+        # On a fresh site the first account becomes admin. If ADMIN_EMAIL is set
+        # (always in production), only that email can claim it, so a stranger
+        # who signs up first can't take over.
+        admin_email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+        no_admin_yet = not User.query.filter_by(is_admin=True).first()
+        if no_admin_yet and (email == admin_email if admin_email else User.query.count() == 0):
             user.is_admin = True
             user.status = "active"
         elif invite:
