@@ -20,7 +20,7 @@
         {% endfor %}
       </select>
     </label>
-    <label>Tradition (optional) <input name="tradition" value="{{ form.get('tradition', '') }}" maxlength="120"></label>
+    <label>Tradition (optional) {{ ui.tradition_select(form.get('tradition', '')) }}</label>
     <label>Monastery or vihara (optional) <input name="monastery" value="{{ form.get('monastery', '') }}" maxlength="160"></label>
     <label>Invite code (optional) <input name="invite_code" value="{{ form.get('invite_code', '') }}" maxlength="40" autocomplete="off"></label>
     <button class="btn">Join</button>

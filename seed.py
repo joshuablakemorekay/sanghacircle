@@ -13,11 +13,11 @@ from models import (Comment, Connection, Event, Group, GroupMember, Message, Pos
 PEOPLE = [
     # email name, display name, role, monastery, tradition
     ("admin", "Site Admin", "friend", "", ""),
-    ("anando", "Bhante Anando", "monk", "Riverside Forest Vihara", "Thai Forest"),
-    ("sumana", "Sister Sumana", "nun", "Hillside Nunnery", "Theravada"),
-    ("dhammika", "Samanera Dhammika", "novice", "Riverside Forest Vihara", "Thai Forest"),
-    ("sarah", "Sarah Jones", "laywoman", "Riverside Forest Vihara", "Theravada"),
-    ("tom", "Tom Patel", "layman", "", "Theravada"),
+    ("anando", "Bhante Anando", "monk", "Riverside Forest Vihara", "Thai Forest Tradition"),
+    ("sumana", "Sister Sumana", "nun", "Hillside Nunnery", "Theravada – Sri Lankan"),
+    ("dhammika", "Samanera Dhammika", "novice", "Riverside Forest Vihara", "Thai Forest Tradition"),
+    ("sarah", "Sarah Jones", "laywoman", "Riverside Forest Vihara", "Theravada – Thai"),
+    ("tom", "Tom Patel", "layman", "", "Still exploring"),
     ("lin", "Lin Chen", "friend", "", ""),
 ]
 

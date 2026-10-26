@@ -5,7 +5,7 @@ from sqlalchemy import and_, or_
 
 from models import (REACTIONS, ROLES, Comment, Connection, Group, GroupMember, Notification, Post,
                     Reaction, Report, User, can_view_post, connected_ids, connection_between, db,
-                    notify)
+                    notify, valid_tradition)
 from routes import clean
 
 bp = Blueprint("main", __name__)
@@ -156,7 +156,7 @@ def edit_profile():
         current_user.display_name = clean(f.get("display_name"), 120) or current_user.display_name
         if f.get("role") in ROLES:
             current_user.role = f.get("role")
-        current_user.tradition = clean(f.get("tradition"), 120)
+        current_user.tradition = valid_tradition(f.get("tradition"))
         current_user.monastery = clean(f.get("monastery"), 160)
         current_user.location = clean(f.get("location"), 120)
         current_user.bio = clean(f.get("bio"), 2000)

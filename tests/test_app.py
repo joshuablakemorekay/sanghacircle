@@ -242,3 +242,13 @@ def test_admin_email_stops_a_stranger_claiming_admin(client, monkeypatch):
     register(client, email="Owner@example.com")
     owner = User.query.filter_by(email="owner@example.com").one()
     assert owner.is_admin and owner.status == "active"
+
+
+def test_tradition_must_come_from_the_list(client):
+    register(client, tradition="Jedi Order")
+    assert User.query.one().tradition == ""
+
+    client.post("/profile/edit", data={"display_name": "New Person", "role": "laywoman",
+                                       "tradition": "Thai Forest Tradition"})
+    assert User.query.one().tradition == "Thai Forest Tradition"
+    assert b'<optgroup label="Theravada">' in client.get("/profile/edit").data

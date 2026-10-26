@@ -8,7 +8,7 @@ import os
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
-from models import ROLES, InviteCode, User, db
+from models import ROLES, InviteCode, User, db, valid_tradition
 from routes import clean
 
 bp = Blueprint("auth", __name__)
@@ -48,7 +48,7 @@ def register():
             return render_template("register.html", form=form), 400
 
         user = User(email=email, display_name=name, role=role,
-                    tradition=clean(form.get("tradition"), 120),
+                    tradition=valid_tradition(form.get("tradition")),
                     monastery=clean(form.get("monastery"), 160))
         user.set_password(password)
 

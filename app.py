@@ -9,7 +9,7 @@ from flask import Flask, redirect, url_for, flash
 from flask_login import LoginManager, current_user, logout_user
 from flask_wtf.csrf import CSRFProtect
 
-from models import REACTIONS, ROLES, Message, Notification, User, db, now
+from models import REACTIONS, ROLES, TRADITIONS, Message, Notification, User, db, now
 
 csrf = CSRFProtect()
 login_manager = LoginManager()
@@ -95,12 +95,13 @@ def create_app(test_config=None):
     @app.context_processor
     def badge_counts():
         if not current_user.is_authenticated:
-            return {"ROLES": ROLES, "REACTIONS": REACTIONS}
+            return {"ROLES": ROLES, "REACTIONS": REACTIONS, "TRADITIONS": TRADITIONS}
         unread_messages = Message.query.filter_by(recipient_id=current_user.id, read_at=None).count()
         unread_notes = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
         return {
             "ROLES": ROLES,
             "REACTIONS": REACTIONS,
+            "TRADITIONS": TRADITIONS,
             "unread_messages": unread_messages,
             "unread_notes": unread_notes,
             "current_year": datetime.now().year,

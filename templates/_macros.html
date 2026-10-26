@@ -12,6 +12,19 @@
 </a>
 {% endmacro %}
 
+{% macro tradition_select(selected) %}
+<select name="tradition">
+  <option value="">Prefer not to say</option>
+  {% for group, names in TRADITIONS %}
+  <optgroup label="{{ group }}">
+    {% for name in names %}
+    <option value="{{ name }}" {{ 'selected' if selected == name }}>{{ name }}</option>
+    {% endfor %}
+  </optgroup>
+  {% endfor %}
+</select>
+{% endmacro %}
+
 {% macro composer(placeholder="Share something with your circle…", group=None) %}
 <form class="card composer" action="{{ url_for('main.create_post') }}" method="post">
   {{ csrf() }}

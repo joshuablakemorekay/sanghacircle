@@ -14,7 +14,7 @@
         {% endfor %}
       </select>
     </label>
-    <label>Tradition <input name="tradition" value="{{ current_user.tradition or '' }}" maxlength="120" placeholder="e.g. Thai Forest, Theravada, Zen"></label>
+    <label>Tradition {{ ui.tradition_select(current_user.tradition or '') }}</label>
     <label>Monastery or home vihara <input name="monastery" value="{{ current_user.monastery or '' }}" maxlength="160"></label>
     <label>Where you are <input name="location" value="{{ current_user.location or '' }}" maxlength="120" placeholder="e.g. Northumberland, UK"></label>
     {% if current_user.is_monastic %}

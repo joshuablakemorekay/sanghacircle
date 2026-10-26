@@ -29,6 +29,47 @@ ROLES = {
 }
 MONASTIC_ROLES = {"monk", "nun", "novice"}
 
+# The only traditions a member can pick, grouped for the dropdown. Kept as a
+# fixed list so profiles stay meaningful and searchable. To add one, add it here.
+TRADITIONS = [
+    ("Theravada", [
+        "Thai Forest Tradition",
+        "Theravada – Thai",
+        "Theravada – Sri Lankan",
+        "Theravada – Burmese",
+        "Theravada – Cambodian",
+        "Theravada – Lao",
+        "Theravada – other",
+    ]),
+    ("Mahayana", [
+        "Zen / Chan / Seon / Thiền",
+        "Pure Land",
+        "Nichiren",
+        "Tiantai / Tendai",
+        "Mahayana – other",
+    ]),
+    ("Vajrayana", [
+        "Tibetan – Gelug",
+        "Tibetan – Kagyu",
+        "Tibetan – Nyingma",
+        "Tibetan – Sakya",
+        "Shingon",
+        "Vajrayana – other",
+    ]),
+    ("Other", [
+        "Triratna",
+        "Non-sectarian",
+        "Still exploring",
+    ]),
+]
+TRADITION_NAMES = {name for _, names in TRADITIONS for name in names}
+
+
+def valid_tradition(value):
+    """Keep a tradition only if it's one from the list; anything else becomes blank."""
+    return value if value in TRADITION_NAMES else ""
+
+
 # Our version of Facebook's reactions.
 REACTIONS = {
     "sadhu": ("🙏", "Sādhu"),
