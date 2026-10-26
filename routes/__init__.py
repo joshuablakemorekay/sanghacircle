@@ -2,7 +2,13 @@
 from functools import wraps
 
 from flask import abort
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from flask_login import current_user
+
+# Counts attempts per visitor address. Memory storage is enough for one server;
+# with several servers this would need a shared store such as Redis.
+limiter = Limiter(get_remote_address, storage_uri="memory://")
 
 
 def admin_required(view):

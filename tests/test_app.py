@@ -11,6 +11,7 @@ def app():
         "TESTING": True,
         "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
         "WTF_CSRF_ENABLED": False,
+        "RATELIMIT_ENABLED": False,  # switched on only in the test that checks it
     })
     with app.app_context():
         yield app
@@ -403,3 +404,13 @@ def test_only_admin_cannot_delete_themselves(client):
     login(client, admin)
     client.post("/account/delete", data={"password": "password123"})
     assert db.session.get(User, admin.id) is not None
+
+
+def test_login_is_limited_after_ten_tries():
+    limited = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+                          "WTF_CSRF_ENABLED": False, "RATELIMIT_ENABLED": True})
+    client = limited.test_client()
+    for _ in range(10):
+        assert client.post("/login", data={"email": "x@example.com", "password": "wrong"}).status_code == 200
+    response = client.post("/login", data={"email": "x@example.com", "password": "wrong"})
+    assert response.status_code == 429 and b"Please wait" in response.data

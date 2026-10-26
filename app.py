@@ -5,12 +5,14 @@ Run locally with:  .\\.venv\\Scripts\\python.exe app.py
 import os
 from datetime import datetime
 
-from flask import Flask, redirect, url_for, flash
+from flask import Flask, flash, redirect, render_template, url_for
 from flask_login import LoginManager, current_user, logout_user
 from flask_wtf.csrf import CSRFProtect
 from sqlalchemy import inspect, text
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from models import REACTIONS, ROLES, TRADITIONS, Message, Notification, User, db, now
+from routes import limiter
 
 csrf = CSRFProtect()
 login_manager = LoginManager()
@@ -86,9 +88,18 @@ def create_app(test_config=None):
         app.config.update(test_config)
     os.makedirs(app.instance_path, exist_ok=True)
 
+    # Render's proxy sits in front of the app. Trust the one address it adds, so
+    # each visitor is seen as themselves rather than all looking like the proxy.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
+
     db.init_app(app)
     csrf.init_app(app)
     login_manager.init_app(app)
+    limiter.init_app(app)
+
+    @app.errorhandler(429)
+    def too_many_attempts(error):
+        return render_template("too_many.html"), 429
 
     from routes.admin import bp as admin_bp
     from routes.auth import bp as auth_bp

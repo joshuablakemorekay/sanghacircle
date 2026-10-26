@@ -10,12 +10,13 @@ from flask_login import current_user, login_required, login_user, logout_user
 
 from models import (ROLES, InviteCode, User, approved_monasteries, db, find_monastery, now,
                     set_home_monastery, valid_tradition)
-from routes import clean
+from routes import clean, limiter
 
 bp = Blueprint("auth", __name__)
 
 
 @bp.route("/register", methods=["GET", "POST"])
+@limiter.limit("5 per hour", methods=["POST"])
 def register():
     if current_user.is_authenticated:
         return redirect(url_for("main.feed"))
@@ -86,6 +87,8 @@ def register():
 
 
 @bp.route("/login", methods=["GET", "POST"])
+# Stops bots guessing passwords: a person mistyping a few times is never blocked.
+@limiter.limit("10 per 15 minutes", methods=["POST"])
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("main.feed"))

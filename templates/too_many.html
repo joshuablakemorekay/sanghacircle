@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Please wait a moment · SanghaCircle{% endblock %}
+{% block content %}
+<section class="narrow">
+  <div class="card empty">
+    <h1>Please wait a moment</h1>
+    <p>There have been too many attempts from your connection in a short time. To keep accounts safe, please wait 15 minutes and try again.</p>
+    <p><a href="{{ url_for('auth.login') }}">Back to log in</a></p>
+  </div>
+</section>
+{% endblock %}
