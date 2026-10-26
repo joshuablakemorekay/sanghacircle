@@ -1,12 +1,12 @@
 """The heart of the site: the feed, posts, profiles, your circle and search."""
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
-from flask_login import current_user, login_required
+from flask_login import current_user, login_required, logout_user
 from sqlalchemy import and_, or_
 
 from models import (REACTIONS, ROLES, Comment, Connection, Group, GroupMember, Notification, Post,
                     Reaction, Report, User, can_view_post, connected_ids, connection_between, db,
                     approved_monasteries, find_monastery, notify, set_home_monastery,
-                    valid_tradition, with_post_details)
+                    erase_user, valid_tradition, with_post_details)
 from routes import clean
 
 bp = Blueprint("main", __name__)
@@ -176,6 +176,28 @@ def edit_profile():
         flash("Profile saved.", "success")
         return redirect(url_for("main.profile", user_id=current_user.id))
     return render_template("edit_profile.html", monasteries=approved_monasteries())
+
+
+@bp.route("/account/delete", methods=["POST"])
+@login_required
+def delete_account():
+    """A member deleting their own account: the privacy policy's right to erasure."""
+    if not current_user.check_password(request.form.get("password", "")):
+        flash("That password isn't right, so your account was not deleted.", "error")
+        return redirect(url_for("main.edit_profile"))
+    other_admins = User.query.filter(User.is_admin.is_(True), User.status == "active",
+                                     User.id != current_user.id).count()
+    if current_user.is_admin and not other_admins:
+        flash("You're the only admin. Make someone else an admin before deleting your account.", "error")
+        return redirect(url_for("main.edit_profile"))
+
+    user = db.session.get(User, current_user.id)
+    logout_user()
+    erase_user(user)
+    db.session.commit()
+    flash("Your account and everything you shared have been deleted. Thank you for being part of SanghaCircle.",
+          "success")
+    return redirect(url_for("auth.login"))
 
 
 # ---------- Your circle (Facebook's "friends") ----------

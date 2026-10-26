@@ -381,3 +381,25 @@ def test_feed_query_count_does_not_grow_with_posts(app, client):
     client.get("/?tab=everyone")
     event.remove(db.engine, "before_cursor_execute", counter)
     assert count < 20, count
+
+
+def test_member_can_delete_their_own_account(client):
+    make_user("Admin", admin=True)
+    member = make_user("Leaving Soon")
+    db.session.add(Post(author_id=member.id, body="farewell"))
+    db.session.commit()
+    login(client, member)
+
+    client.post("/account/delete", data={"password": "wrong-password"})
+    assert db.session.get(User, member.id) is not None  # wrong password: nothing deleted
+
+    response = client.post("/account/delete", data={"password": "password123"})
+    assert response.status_code == 302 and "/login" in response.location
+    assert db.session.get(User, member.id) is None and Post.query.count() == 0
+
+
+def test_only_admin_cannot_delete_themselves(client):
+    admin = make_user("Only Admin", admin=True)
+    login(client, admin)
+    client.post("/account/delete", data={"password": "password123"})
+    assert db.session.get(User, admin.id) is not None

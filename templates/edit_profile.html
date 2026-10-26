@@ -24,5 +24,15 @@
     <label>About you <textarea name="bio" rows="5" maxlength="2000">{{ current_user.bio or '' }}</textarea></label>
     <button class="btn">Save</button>
   </form>
+
+  <details class="card">
+    <summary class="danger"><strong>Delete my account</strong></summary>
+    <form class="form" method="post" action="{{ url_for('main.delete_account') }}">
+      {{ ui.csrf() }}
+      <p>This permanently deletes your profile and everything you've shared: posts, comments, reactions, messages and connections. It can't be undone.</p>
+      <label>Type your password to confirm <input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn danger">Delete my account</button>
+    </form>
+  </details>
 </section>
 {% endblock %}
