@@ -98,7 +98,8 @@ class User(UserMixin, db.Model):
     display_name = db.Column(db.String(120), nullable=False)
     role = db.Column(db.String(20), nullable=False, default="friend")
     tradition = db.Column(db.String(120), default="")
-    monastery = db.Column(db.String(160), default="")
+    # Home monastery: one of the site's approved monastery groups.
+    monastery_id = db.Column(db.Integer)
     location = db.Column(db.String(120), default="")
     bio = db.Column(db.Text, default="")
     vassa = db.Column(db.Integer)  # rains retreats completed (monastics only)
@@ -108,6 +109,10 @@ class User(UserMixin, db.Model):
     created_at = db.Column(db.DateTime, default=now)
 
     memberships = db.relationship("GroupMember", back_populates="user", cascade="all, delete-orphan")
+    # No database-level foreign key here: user and group already point at each
+    # other (group.created_by), and a second link both ways makes a loop.
+    monastery = db.relationship("Group", primaryjoin="foreign(User.monastery_id) == Group.id",
+                                viewonly=True)
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -175,6 +180,8 @@ class Group(db.Model):
     kind = db.Column(db.String(20), nullable=False, default="interest")
     # A space for ordained people only: only monks, nuns and novices can join.
     monastics_only = db.Column(db.Boolean, default=False)
+    # Monastery groups started by members wait for an admin before anyone else sees them.
+    approved = db.Column(db.Boolean, nullable=False, default=True)
     created_by = db.Column(db.Integer, db.ForeignKey("user.id"))
     created_at = db.Column(db.DateTime, default=now)
 
@@ -195,6 +202,30 @@ class Group(db.Model):
 
     def content_visible_to(self, user):
         return self.is_member(user) or not self.monastics_only
+
+    def listed_for(self, user):
+        """Unapproved groups are only seen by the person who asked for them and admins."""
+        return self.approved or user.is_admin or self.created_by == user.id
+
+
+def approved_monasteries():
+    return Group.query.filter_by(kind="monastery", approved=True).order_by(Group.name).all()
+
+
+def find_monastery(name):
+    """The approved monastery group with exactly this name (any capitalisation), or None."""
+    name = (name or "").strip()
+    if not name:
+        return None
+    return Group.query.filter(Group.kind == "monastery", Group.approved.is_(True),
+                              db.func.lower(Group.name) == name.lower()).first()
+
+
+def set_home_monastery(user, group):
+    """Make this group the user's home monastery and, if they can, join them to it."""
+    user.monastery_id = group.id if group else None
+    if group and user.status == "active" and group.can_join(user) and not group.is_member(user):
+        db.session.add(GroupMember(group_id=group.id, user_id=user.id))
 
 
 class GroupMember(db.Model):

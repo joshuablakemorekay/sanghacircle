@@ -8,7 +8,8 @@ import os
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
-from models import ROLES, InviteCode, User, db, valid_tradition
+from models import (ROLES, InviteCode, User, approved_monasteries, db, find_monastery,
+                    set_home_monastery, valid_tradition)
 from routes import clean
 
 bp = Blueprint("auth", __name__)
@@ -37,6 +38,10 @@ def register():
         elif User.query.filter_by(email=email).first():
             error = "That email already has an account. Try logging in."
 
+        monastery = find_monastery(form.get("monastery"))
+        if not error and form.get("monastery", "").strip() and not monastery:
+            error = "We couldn't find that monastery. Pick one from the list, or leave it blank and add yours from the Groups page."
+
         invite = None
         if not error and code_text:
             invite = InviteCode.query.filter_by(code=code_text).first()
@@ -45,11 +50,10 @@ def register():
 
         if error:
             flash(error, "error")
-            return render_template("register.html", form=form), 400
+            return render_template("register.html", form=form, monasteries=approved_monasteries()), 400
 
         user = User(email=email, display_name=name, role=role,
-                    tradition=valid_tradition(form.get("tradition")),
-                    monastery=clean(form.get("monastery"), 160))
+                    tradition=valid_tradition(form.get("tradition")))
         user.set_password(password)
 
         # On a fresh site the first account becomes admin. If ADMIN_EMAIL is set
@@ -65,6 +69,8 @@ def register():
             user.status = "active"
 
         db.session.add(user)
+        db.session.flush()  # gives the user an id so they can join their monastery
+        set_home_monastery(user, monastery)
         db.session.commit()
 
         if user.status == "active":
@@ -74,7 +80,7 @@ def register():
         flash("Thank you. An admin will look at your request soon, then you can log in.", "success")
         return redirect(url_for("auth.login"))
 
-    return render_template("register.html", form=form)
+    return render_template("register.html", form=form, monasteries=approved_monasteries())
 
 
 @bp.route("/login", methods=["GET", "POST"])

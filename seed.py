@@ -14,7 +14,7 @@ PEOPLE = [
     # email name, display name, role, monastery, tradition
     ("admin", "Site Admin", "friend", "", ""),
     ("anando", "Bhante Anando", "monk", "Riverside Forest Vihara", "Thai Forest Tradition"),
-    ("sumana", "Sister Sumana", "nun", "Hillside Nunnery", "Theravada – Sri Lankan"),
+    ("sumana", "Sister Sumana", "nun", "", "Theravada – Sri Lankan"),
     ("dhammika", "Samanera Dhammika", "novice", "Riverside Forest Vihara", "Thai Forest Tradition"),
     ("sarah", "Sarah Jones", "laywoman", "Riverside Forest Vihara", "Theravada – Thai"),
     ("tom", "Tom Patel", "layman", "", "Still exploring"),
@@ -32,10 +32,11 @@ def main():
         users = {}
         for key, name, role, monastery, tradition in PEOPLE:
             u = User(email=f"{key}@example.com", display_name=name, role=role, status="active",
-                     monastery=monastery, tradition=tradition, is_admin=(key == "admin"),
+                     tradition=tradition, is_admin=(key == "admin"),
                      vassa=12 if key == "anando" else (8 if key == "sumana" else None))
             u.set_password("password123")
             db.session.add(u)
+            u.home = monastery  # remembered until the monastery group exists
             users[key] = u
         db.session.flush()
 
@@ -55,6 +56,9 @@ def main():
                            created_by=users["tom"].id)
         db.session.add_all([vihara, sangha, meditators])
         db.session.flush()
+        for u in users.values():
+            if u.home == vihara.name:
+                u.monastery_id = vihara.id
         for group, members in [(vihara, ["anando", "dhammika", "sarah", "tom"]),
                                (sangha, ["sumana", "anando", "dhammika"]),
                                (meditators, ["tom", "lin", "sarah"])]:

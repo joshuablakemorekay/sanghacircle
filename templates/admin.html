@@ -10,13 +10,28 @@
     {% for u in pending %}
     <div class="row-between">
       <span><strong>{{ u.display_name }}</strong> · {{ u.role_label }}<br>
-        <small class="muted">{{ u.email }}{% if u.monastery %} · {{ u.monastery }}{% endif %} · asked {{ u.created_at|time_ago }}</small></span>
+        <small class="muted">{{ u.email }}{% if u.monastery %} · {{ u.monastery.name }}{% endif %} · asked {{ u.created_at|time_ago }}</small></span>
       <span>
         <form method="post" action="{{ url_for('admin.user_action', user_id=u.id, action='approve') }}" class="inline">{{ ui.csrf() }}<button class="btn small">Approve</button></form>
         <form method="post" action="{{ url_for('admin.user_action', user_id=u.id, action='reject') }}" class="inline">{{ ui.csrf() }}<button class="btn small ghost">Reject</button></form>
       </span>
     </div>
     {% else %}<p class="muted">No one is waiting.</p>{% endfor %}
+  </div>
+
+  <div class="card">
+    <h3>New monasteries to check ({{ pending_groups|length }})</h3>
+    <p class="small muted">Approved monasteries appear in everyone's "Home monastery" list, so check each one is a real place.</p>
+    {% for g in pending_groups %}
+    <div class="row-between">
+      <span><a href="{{ url_for('groups.view', slug=g.slug) }}"><strong>{{ g.name }}</strong></a><br>
+        <small class="muted">{{ g.description|truncate(140) if g.description else 'No description' }} · asked {{ g.created_at|time_ago }}</small></span>
+      <span>
+        <form method="post" action="{{ url_for('admin.group_action', group_id=g.id, action='approve') }}" class="inline">{{ ui.csrf() }}<button class="btn small">Approve</button></form>
+        <form method="post" action="{{ url_for('admin.group_action', group_id=g.id, action='reject') }}" class="inline">{{ ui.csrf() }}<button class="btn small ghost">Reject</button></form>
+      </span>
+    </div>
+    {% else %}<p class="muted">Nothing to check.</p>{% endfor %}
   </div>
 
   <div class="card">

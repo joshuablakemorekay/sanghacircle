@@ -252,3 +252,59 @@ def test_tradition_must_come_from_the_list(client):
                                        "tradition": "Thai Forest Tradition"})
     assert User.query.one().tradition == "Thai Forest Tradition"
     assert b'<optgroup label="Theravada">' in client.get("/profile/edit").data
+
+
+# ---------- Home monastery ----------
+
+def make_monastery(name, approved=True):
+    group = Group(name=name, slug=name.lower().replace(" ", "-"), kind="monastery", approved=approved)
+    db.session.add(group)
+    db.session.commit()
+    return group
+
+
+def test_pick_home_monastery_and_join_it(client):
+    vihara = make_monastery("Riverside Vihara")
+    user = make_user("Member")
+    login(client, user)
+    client.post("/profile/edit", data={"display_name": "Member", "role": "layman",
+                                       "monastery": "riverside vihara"})
+    assert db.session.get(User, user.id).monastery_id == vihara.id
+    assert vihara.id in db.session.get(User, user.id).group_ids()
+    assert b"Riverside Vihara" in client.get(f"/u/{user.id}").data
+
+
+def test_made_up_monastery_is_refused(client):
+    make_user("Admin", admin=True)
+    response = register(client, monastery="Temple of Doom")
+    assert response.status_code == 400
+    assert User.query.filter_by(email="new@example.com").first() is None
+
+
+def test_new_monastery_waits_for_admin(client):
+    admin = make_user("Admin", admin=True)
+    member = make_user("Member")
+    login(client, member)
+    client.post("/groups/new", data={"name": "Hilltop Wat", "kind": "monastery"})
+    group = Group.query.one()
+    assert not group.approved
+
+    client.post("/logout")
+    login(client, make_user("Someone Else"))
+    assert client.get(f"/groups/{group.slug}").status_code == 404
+    assert b"Hilltop Wat" not in client.get("/profile/edit").data  # not in the picker yet
+
+    client.post("/logout")
+    login(client, admin)
+    client.post(f"/admin/groups/{group.id}/approve")
+    assert db.session.get(Group, group.id).approved
+    assert b'value="Hilltop Wat"' in client.get("/profile/edit").data
+
+
+def test_add_missing_columns_upgrades_an_old_database(app):
+    from sqlalchemy import inspect, text
+    from app import add_missing_columns
+    db.session.execute(text('ALTER TABLE "group" DROP COLUMN approved'))
+    db.session.commit()
+    add_missing_columns()
+    assert "approved" in {c["name"] for c in inspect(db.engine).get_columns("group")}

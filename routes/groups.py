@@ -4,7 +4,7 @@ import re
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from models import GROUP_KINDS, Event, Group, GroupMember, Post, db, now, notify
+from models import GROUP_KINDS, Event, Group, GroupMember, Post, User, db, find_monastery, now, notify
 from routes import clean
 
 bp = Blueprint("groups", __name__, url_prefix="/groups")
@@ -21,7 +21,7 @@ def make_slug(name):
 @bp.route("/")
 @login_required
 def index():
-    groups = Group.query.order_by(Group.name).all()
+    groups = [g for g in Group.query.order_by(Group.name) if g.listed_for(current_user)]
     mine = [g for g in groups if g.id in current_user.group_ids()]
     others = [g for g in groups if g.id not in current_user.group_ids()]
     return render_template("groups.html", mine=mine, others=others)
@@ -40,22 +40,35 @@ def new():
         if monastics_only and not current_user.is_monastic:
             flash("Only monks, nuns and novices can start a monastics-only group.", "error")
             return render_template("group_new.html", form=request.form), 400
+        if kind == "monastery" and find_monastery(name):
+            flash(f"{name} is already on SanghaCircle. Search for it and join it instead.", "error")
+            return render_template("group_new.html", form=request.form), 400
 
+        # Anyone can start a group, but a new monastery waits for an admin, so the
+        # monastery list on profiles only ever holds real places.
+        needs_approval = kind == "monastery" and not current_user.is_admin
         group = Group(name=name, slug=make_slug(name), kind=kind, monastics_only=monastics_only,
                       description=clean(request.form.get("description"), 3000),
-                      created_by=current_user.id)
+                      created_by=current_user.id, approved=not needs_approval)
         db.session.add(group)
         db.session.flush()  # gives the group its id before we add the first member
         db.session.add(GroupMember(group_id=group.id, user_id=current_user.id, role="admin"))
+        if needs_approval:
+            for admin in User.query.filter_by(is_admin=True, status="active"):
+                notify(admin.id, current_user, f"{current_user.display_name} asked to add the monastery {name}.",
+                       url_for("admin.index"))
+            flash("Thank you. An admin will check the monastery, then it will appear for everyone.", "success")
         db.session.commit()
         return redirect(url_for("groups.view", slug=group.slug))
-    return render_template("group_new.html", form={})
+    return render_template("group_new.html", form={"kind": request.args.get("kind", "interest")})
 
 
 @bp.route("/<slug>")
 @login_required
 def view(slug):
     group = Group.query.filter_by(slug=slug).first_or_404()
+    if not group.listed_for(current_user):
+        abort(404)
     can_see = group.content_visible_to(current_user)
     posts, events = [], []
     if can_see:
@@ -70,6 +83,8 @@ def view(slug):
 @login_required
 def join(slug):
     group = Group.query.filter_by(slug=slug).first_or_404()
+    if not group.approved:
+        abort(404)
     if not group.can_join(current_user):
         flash("This group is for monks, nuns and novices only.", "error")
     elif not group.is_member(current_user):

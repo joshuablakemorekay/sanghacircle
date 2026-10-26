@@ -14,6 +14,7 @@
         <option value="interest" {{ 'selected' if form.get('kind', 'interest') == 'interest' }}>Interest</option>
       </select>
     </label>
+    <p class="small muted">A new monastery is checked by an admin before it appears for everyone.</p>
     <label>What's it for? <textarea name="description" rows="4" maxlength="3000">{{ form.get('description', '') }}</textarea></label>
     {% if current_user.is_monastic %}
     <label class="check"><input type="checkbox" name="monastics_only" value="1" {{ 'checked' if form.get('monastics_only') }}> Monastics only. Only monks, nuns and novices can join or read it.</label>

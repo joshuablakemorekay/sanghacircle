@@ -8,6 +8,7 @@ from datetime import datetime
 from flask import Flask, redirect, url_for, flash
 from flask_login import LoginManager, current_user, logout_user
 from flask_wtf.csrf import CSRFProtect
+from sqlalchemy import inspect, text
 
 from models import REACTIONS, ROLES, TRADITIONS, Message, Notification, User, db, now
 
@@ -51,6 +52,24 @@ def nice_date(value):
     if not value:
         return ""
     return value.strftime("%a %d %b %Y, %H:%M")
+
+
+# Columns added after the live database was first created. db.create_all() makes
+# missing tables but never changes existing ones, so we add these by hand.
+NEW_COLUMNS = {
+    "user": {"monastery_id": "INTEGER"},
+    "group": {"approved": "BOOLEAN NOT NULL DEFAULT TRUE"},
+}
+
+
+def add_missing_columns():
+    inspector = inspect(db.engine)
+    for table, columns in NEW_COLUMNS.items():
+        existing = {c["name"] for c in inspector.get_columns(table)}
+        for name, definition in columns.items():
+            if name not in existing:
+                db.session.execute(text(f'ALTER TABLE "{table}" ADD COLUMN {name} {definition}'))
+    db.session.commit()
 
 
 def create_app(test_config=None):
@@ -109,6 +128,7 @@ def create_app(test_config=None):
 
     with app.app_context():
         db.create_all()
+        add_missing_columns()
 
     return app
 

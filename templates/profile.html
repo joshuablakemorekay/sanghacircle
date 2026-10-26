@@ -14,7 +14,7 @@
           {% if person.vassa is not none %}<span class="tag quiet">{{ person.vassa }} vassa</span>{% endif %}
           {% if person.tradition %}{{ person.tradition }}{% endif %}
         </p>
-        {% if person.monastery %}<p>🏯 {{ person.monastery }}</p>{% endif %}
+        {% if person.monastery %}<p>🏯 <a href="{{ url_for('groups.view', slug=person.monastery.slug) }}">{{ person.monastery.name }}</a></p>{% endif %}
         {% if person.location %}<p>📍 {{ person.location }}</p>{% endif %}
         <p class="small muted">{{ circle_size }} in their circle · joined {{ person.created_at.strftime('%B %Y') }}</p>
       </div>

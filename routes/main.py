@@ -5,7 +5,8 @@ from sqlalchemy import and_, or_
 
 from models import (REACTIONS, ROLES, Comment, Connection, Group, GroupMember, Notification, Post,
                     Reaction, Report, User, can_view_post, connected_ids, connection_between, db,
-                    notify, valid_tradition)
+                    approved_monasteries, find_monastery, notify, set_home_monastery,
+                    valid_tradition)
 from routes import clean
 
 bp = Blueprint("main", __name__)
@@ -153,11 +154,15 @@ def profile(user_id):
 def edit_profile():
     if request.method == "POST":
         f = request.form
+        monastery = find_monastery(f.get("monastery"))
+        if f.get("monastery", "").strip() and not monastery:
+            flash("We couldn't find that monastery. Pick one from the list, or leave it blank and add yours from the Groups page.", "error")
+            return render_template("edit_profile.html", monasteries=approved_monasteries()), 400
         current_user.display_name = clean(f.get("display_name"), 120) or current_user.display_name
         if f.get("role") in ROLES:
             current_user.role = f.get("role")
         current_user.tradition = valid_tradition(f.get("tradition"))
-        current_user.monastery = clean(f.get("monastery"), 160)
+        set_home_monastery(current_user, monastery)
         current_user.location = clean(f.get("location"), 120)
         current_user.bio = clean(f.get("bio"), 2000)
         vassa = f.get("vassa", type=int)
@@ -165,7 +170,7 @@ def edit_profile():
         db.session.commit()
         flash("Profile saved.", "success")
         return redirect(url_for("main.profile", user_id=current_user.id))
-    return render_template("edit_profile.html")
+    return render_template("edit_profile.html", monasteries=approved_monasteries())
 
 
 # ---------- Your circle (Facebook's "friends") ----------
@@ -183,8 +188,8 @@ def suggestions(limit=8):
         shared = {m.user_id for m in GroupMember.query.filter(
             GroupMember.group_id.in_(current_user.group_ids()))}
     query = User.query.filter(User.status == "active", User.id.notin_(exclude))
-    if current_user.monastery:
-        same_place = or_(User.id.in_(shared or {0}), User.monastery == current_user.monastery)
+    if current_user.monastery_id:
+        same_place = or_(User.id.in_(shared or {0}), User.monastery_id == current_user.monastery_id)
     else:
         same_place = User.id.in_(shared or {0})
     people = query.filter(same_place).limit(limit).all()
@@ -245,11 +250,12 @@ def search():
     people, groups = [], []
     if q:
         like = f"%{q}%"
+        monastery_ids = db.session.query(Group.id).filter(Group.kind == "monastery", Group.name.ilike(like))
         people = User.query.filter(User.status == "active", or_(
-            User.display_name.ilike(like), User.monastery.ilike(like),
+            User.display_name.ilike(like), User.monastery_id.in_(monastery_ids),
             User.tradition.ilike(like), User.location.ilike(like))).limit(30).all()
-        groups = Group.query.filter(or_(Group.name.ilike(like), Group.description.ilike(like))) \
-            .limit(30).all()
+        groups = [g for g in Group.query.filter(or_(Group.name.ilike(like), Group.description.ilike(like)))
+                  .limit(30) if g.listed_for(current_user)]
     return render_template("search.html", q=q, people=people, groups=groups)
 
 

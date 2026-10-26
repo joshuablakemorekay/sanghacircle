@@ -7,9 +7,17 @@
   <span class="avatar role-{{ user.role }}">{{ user.initials }}</span>
   <span>
     <strong>{{ user.display_name }}</strong>
-    {% if sub %}<small>{{ user.role_label }}{% if user.monastery %} · {{ user.monastery }}{% endif %}</small>{% endif %}
+    {% if sub %}<small>{{ user.role_label }}{% if user.monastery %} · {{ user.monastery.name }}{% endif %}</small>{% endif %}
   </span>
 </a>
+{% endmacro %}
+
+{% macro monastery_input(selected, monasteries) %}
+<input name="monastery" list="monastery-list" value="{{ selected }}" maxlength="120" autocomplete="off"
+       placeholder="Start typing, then pick from the list">
+<datalist id="monastery-list">
+  {% for g in monasteries %}<option value="{{ g.name }}">{% endfor %}
+</datalist>
 {% endmacro %}
 
 {% macro tradition_select(selected) %}

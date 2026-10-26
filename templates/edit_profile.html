@@ -15,7 +15,8 @@
       </select>
     </label>
     <label>Tradition {{ ui.tradition_select(current_user.tradition or '') }}</label>
-    <label>Monastery or home vihara <input name="monastery" value="{{ current_user.monastery or '' }}" maxlength="160"></label>
+    <label>Home monastery {{ ui.monastery_input(request.form.get('monastery', current_user.monastery.name if current_user.monastery else ''), monasteries) }}
+      <small class="muted">Not listed? <a href="{{ url_for('groups.new', kind='monastery') }}">Add your monastery</a> and an admin will check it.</small></label>
     <label>Where you are <input name="location" value="{{ current_user.location or '' }}" maxlength="120" placeholder="e.g. Northumberland, UK"></label>
     {% if current_user.is_monastic %}
     <label>Vassa (rains retreats completed) <input type="number" name="vassa" min="0" max="99" value="{{ current_user.vassa if current_user.vassa is not none else '' }}"></label>
