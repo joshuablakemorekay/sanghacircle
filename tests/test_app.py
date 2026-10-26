@@ -41,7 +41,7 @@ def connect(a, b):
 
 def register(client, **extra):
     data = {"display_name": "New Person", "email": "new@example.com",
-            "password": "password123", "role": "laywoman"}
+            "password": "password123", "role": "laywoman", "consent": "1"}
     data.update(extra)
     return client.post("/register", data=data)
 
@@ -319,3 +319,38 @@ def test_starter_monasteries_fill_an_empty_site_only_once(app):
     db.session.commit()
     add_starter_monasteries()  # the next restart must not bring it back
     assert Group.query.filter_by(slug="amaravati").first() is None
+
+
+# ---------- Privacy ----------
+
+def test_privacy_page_is_public(client):
+    response = client.get("/privacy")
+    assert response.status_code == 200 and b"special category" in response.data
+
+
+def test_sign_up_needs_consent_and_records_it(client):
+    response = register(client, consent="")
+    assert response.status_code == 400 and User.query.count() == 0
+    register(client)
+    assert User.query.one().consented_at is not None
+
+
+def test_admin_can_erase_an_account_and_everything_in_it(client):
+    admin = make_user("Admin", admin=True)
+    leaver = make_user("Leaver")
+    friend = make_user("Friend")
+    connect(leaver, friend)
+    db.session.add_all([Post(author_id=leaver.id, body="bye"),
+                        Message(sender_id=leaver.id, recipient_id=friend.id, body="hi"),
+                        Message(sender_id=friend.id, recipient_id=leaver.id, body="hello")])
+    db.session.commit()
+    db.session.add(Notification(user_id=friend.id, actor_id=leaver.id, text="x"))
+    db.session.commit()
+
+    login(client, admin)
+    client.post(f"/admin/users/{leaver.id}/erase")  # without ticking "sure": nothing happens
+    assert db.session.get(User, leaver.id) is not None
+    client.post(f"/admin/users/{leaver.id}/erase", data={"sure": "1"})
+    assert db.session.get(User, leaver.id) is None
+    assert Post.query.count() == 0 and Message.query.count() == 0
+    assert Connection.query.count() == 0 and Notification.query.count() == 0

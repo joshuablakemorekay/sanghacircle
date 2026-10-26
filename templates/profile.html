@@ -51,6 +51,15 @@
         {% endif %}
       {% endif %}
     </div>
+    {% if current_user.is_admin and person.id != current_user.id %}
+    <details class="post-tools"><summary class="muted small danger">Delete this account (admin)</summary>
+      <form method="post" action="{{ url_for('admin.user_action', user_id=person.id, action='erase') }}" class="report-form">
+        {{ ui.csrf() }}
+        <label class="small"><input type="checkbox" name="sure" value="1" required> Permanently delete {{ person.display_name }} and everything they've posted or sent. This can't be undone.</label>
+        <button class="btn small danger">Delete</button>
+      </form>
+    </details>
+    {% endif %}
     {% if person.id != current_user.id %}
     <details class="post-tools"><summary class="muted small">Report this person</summary>{{ ui.report_form('user', person.id) }}</details>
     {% endif %}

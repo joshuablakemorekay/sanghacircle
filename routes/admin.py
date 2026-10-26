@@ -4,7 +4,8 @@ import secrets
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from models import Comment, Event, Group, InviteCode, Post, Report, User, db, notify, set_home_monastery
+from models import (Comment, Event, Group, InviteCode, Post, Report, User, db, erase_user, notify,
+                    set_home_monastery)
 from routes import admin_required, clean
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -44,6 +45,11 @@ def user_action(user_id, action):
         user.status = "suspended"
     elif action == "reject" and user.status == "pending":
         db.session.delete(user)
+    elif action == "erase" and request.form.get("sure"):
+        erase_user(user)
+        db.session.commit()
+        flash("Account and all its data deleted.", "success")
+        return redirect(url_for("admin.index"))
     db.session.commit()
     target = request.form.get("next") or ""
     if target.startswith("/") and not target.startswith("//"):

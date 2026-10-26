@@ -20,6 +20,11 @@ def back(default="main.feed"):
     return redirect(url_for(default))
 
 
+@bp.route("/privacy")
+def privacy():
+    return render_template("privacy.html")
+
+
 @bp.route("/")
 @login_required
 def feed():

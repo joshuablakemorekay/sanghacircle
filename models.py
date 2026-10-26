@@ -93,6 +93,9 @@ class User(UserMixin, db.Model):
     # pending = waiting for an admin, active = can use the site, suspended = blocked
     status = db.Column(db.String(20), nullable=False, default="pending")
     created_at = db.Column(db.DateTime, default=now)
+    # When they ticked the privacy consent box. The law asks us to be able to
+    # show that someone explicitly agreed before we held data about their religion.
+    consented_at = db.Column(db.DateTime)
 
     memberships = db.relationship("GroupMember", back_populates="user", cascade="all, delete-orphan")
     # No database-level foreign key here: user and group already point at each
@@ -350,6 +353,25 @@ def notify(user_id, actor, text, link):
         return
     db.session.add(Notification(user_id=user_id, actor_id=actor.id if actor else None,
                                 text=text, link=link))
+
+
+def erase_user(user):
+    """Delete a member and everything they've put on the site, for a deletion request."""
+    uid = user.id
+    for post in Post.query.filter_by(author_id=uid).all():
+        db.session.delete(post)  # also removes its comments and reactions
+    for model, column in ((Comment, "author_id"), (Reaction, "user_id"), (RSVP, "user_id"),
+                          (Message, "sender_id"), (Message, "recipient_id"),
+                          (Notification, "user_id"), (Notification, "actor_id"),
+                          (Connection, "requester_id"), (Connection, "addressee_id"),
+                          (GroupMember, "user_id"), (Report, "reporter_id")):
+        model.query.filter(getattr(model, column) == uid).delete(synchronize_session=False)
+    for event in Event.query.filter_by(created_by=uid).all():
+        db.session.delete(event)
+    Group.query.filter_by(created_by=uid).update({"created_by": None})
+    InviteCode.query.filter_by(created_by=uid).update({"created_by": None})
+    Report.query.filter_by(target_type="user", target_id=uid).delete()
+    db.session.delete(user)
 
 
 class InviteCode(db.Model):

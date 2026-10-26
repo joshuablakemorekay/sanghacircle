@@ -57,7 +57,7 @@ def nice_date(value):
 # Columns added after the live database was first created. db.create_all() makes
 # missing tables but never changes existing ones, so we add these by hand.
 NEW_COLUMNS = {
-    "user": {"monastery_id": "INTEGER"},
+    "user": {"monastery_id": "INTEGER", "consented_at": "TIMESTAMP"},
     "group": {"approved": "BOOLEAN NOT NULL DEFAULT TRUE"},
 }
 

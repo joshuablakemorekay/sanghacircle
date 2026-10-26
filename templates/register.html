@@ -24,6 +24,8 @@
     <label>Home monastery (optional) {{ ui.monastery_input(form.get('monastery', ''), monasteries) }}
       <small class="muted">Not listed? Leave it blank. Once you've joined, you can add it from the Groups page.</small></label>
     <label>Invite code (optional) <input name="invite_code" value="{{ form.get('invite_code', '') }}" maxlength="40" autocomplete="off"></label>
+    <label class="check"><input type="checkbox" name="consent" value="1" required {{ 'checked' if form.get('consent') }}>
+      <span>I'm 18 or over, I've read the <a href="{{ url_for('main.privacy') }}" target="_blank">privacy policy</a>, and I agree to SanghaCircle holding information that shows my religious beliefs.</span></label>
     <button class="btn">Join</button>
     <p class="small">Already a member? <a href="{{ url_for('auth.login') }}">Log in</a></p>
   </form>

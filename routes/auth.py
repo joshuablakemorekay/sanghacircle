@@ -8,7 +8,7 @@ import os
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
-from models import (ROLES, InviteCode, User, approved_monasteries, db, find_monastery,
+from models import (ROLES, InviteCode, User, approved_monasteries, db, find_monastery, now,
                     set_home_monastery, valid_tradition)
 from routes import clean
 
@@ -37,6 +37,8 @@ def register():
             error = "Please choose who you are."
         elif User.query.filter_by(email=email).first():
             error = "That email already has an account. Try logging in."
+        elif not form.get("consent"):
+            error = "Please tick the box to confirm you're 18 or over and agree to the privacy policy."
 
         monastery = find_monastery(form.get("monastery"))
         if not error and form.get("monastery", "").strip() and not monastery:
@@ -52,7 +54,7 @@ def register():
             flash(error, "error")
             return render_template("register.html", form=form, monasteries=approved_monasteries()), 400
 
-        user = User(email=email, display_name=name, role=role,
+        user = User(email=email, display_name=name, role=role, consented_at=now(),
                     tradition=valid_tradition(form.get("tradition")))
         user.set_password(password)
 
