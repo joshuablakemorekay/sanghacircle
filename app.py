@@ -58,6 +58,9 @@ def create_app(test_config=None):
     app.config.from_mapping(
         SECRET_KEY=os.environ.get("SECRET_KEY", "dev-only-change-me"),
         SQLALCHEMY_DATABASE_URI=database_url(),
+        # Neon sleeps when idle and drops open connections. Check each one is
+        # still alive before use, and retire them before they go stale.
+        SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True, "pool_recycle": 280},
         MAX_CONTENT_LENGTH=1024 * 1024,
     )
     if test_config:
