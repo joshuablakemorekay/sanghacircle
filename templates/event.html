@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}{{ event.title }} · SanghaCircle{% endblock %}
+{% block content %}
+<section class="narrow">
+  <p><a href="{{ url_for('events.index') }}">← All events</a></p>
+  <div class="card">
+    <span class="tag kind-{{ event.kind }}">{{ event.kind_label }}</span>
+    <h1>{{ event.title }}</h1>
+    {% if event.starts_at %}<p>🗓️ {{ event.starts_at|nice_date }}</p>{% endif %}
+    {% if event.location %}<p>📍 {{ event.location }}</p>{% endif %}
+    {% if event.group %}<p>👥 <a href="{{ url_for('groups.view', slug=event.group.slug) }}">{{ event.group.name }}</a></p>{% endif %}
+    <p class="small muted">Added by <a href="{{ url_for('main.profile', user_id=event.creator.id) }}">{{ event.creator.display_name }}</a> · {{ event.created_at|time_ago }}</p>
+    {% if event.description %}<p class="bio">{{ event.description }}</p>{% endif %}
+
+    {% if event.kind != 'notice' %}
+    {% set mine = event.rsvp_of(current_user) %}
+    <div class="profile-actions">
+      {% for status, label in [('going', 'Going'), ('interested', 'Interested')] %}
+      <form method="post" action="{{ url_for('events.rsvp', event_id=event.id) }}" class="inline">
+        {{ ui.csrf() }}<input type="hidden" name="status" value="{{ status }}">
+        <button class="btn {{ '' if mine == status else 'ghost' }}" aria-pressed="{{ 'true' if mine == status else 'false' }}">{{ '✓ ' if mine == status }}{{ label }} ({{ event.count(status) }})</button>
+      </form>
+      {% endfor %}
+    </div>
+    {% if event.rsvps %}
+    <h3>Who's coming</h3>
+    {% for r in event.rsvps if r.status == 'going' %}{{ ui.person_chip(r.user, sub=False) }}{% endfor %}
+    {% endif %}
+    {% endif %}
+
+    {% if event.created_by == current_user.id or current_user.is_admin %}
+    <form method="post" action="{{ url_for('events.delete', event_id=event.id) }}" class="inline">{{ ui.csrf() }}<button class="link small danger">Delete</button></form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

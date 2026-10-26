@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Edit profile · SanghaCircle{% endblock %}
+{% block content %}
+<section class="narrow">
+  <form class="card form" method="post">
+    {{ ui.csrf() }}
+    <h1>Your profile</h1>
+    <label>Name <input name="display_name" value="{{ current_user.display_name }}" maxlength="120" required></label>
+    <label>I am a…
+      <select name="role">
+        {% for key, label in ROLES.items() %}
+        <option value="{{ key }}" {{ 'selected' if current_user.role == key }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Tradition <input name="tradition" value="{{ current_user.tradition or '' }}" maxlength="120" placeholder="e.g. Thai Forest, Theravada, Zen"></label>
+    <label>Monastery or home vihara <input name="monastery" value="{{ current_user.monastery or '' }}" maxlength="160"></label>
+    <label>Where you are <input name="location" value="{{ current_user.location or '' }}" maxlength="120" placeholder="e.g. Northumberland, UK"></label>
+    {% if current_user.is_monastic %}
+    <label>Vassa (rains retreats completed) <input type="number" name="vassa" min="0" max="99" value="{{ current_user.vassa if current_user.vassa is not none else '' }}"></label>
+    {% endif %}
+    <label>About you <textarea name="bio" rows="5" maxlength="2000">{{ current_user.bio or '' }}</textarea></label>
+    <button class="btn">Save</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,316 @@
+"""Database tables for SanghaCircle.
+
+Each class below is one table. SQLAlchemy turns them into SQL for us, so we
+never write CREATE TABLE by hand.
+"""
+from datetime import datetime, timezone
+
+from flask_login import UserMixin
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import or_
+from werkzeug.security import check_password_hash, generate_password_hash
+
+db = SQLAlchemy()
+
+
+def now():
+    """Current time in UTC, without a timezone attached (SQLite can't store one)."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+# Everyone is welcome; the role just tells others who you are.
+ROLES = {
+    "monk": "Monk",
+    "nun": "Nun",
+    "novice": "Novice",
+    "laywoman": "Laywoman",
+    "layman": "Layman",
+    "friend": "Friend of the Sangha",
+}
+MONASTIC_ROLES = {"monk", "nun", "novice"}
+
+# Our version of Facebook's reactions.
+REACTIONS = {
+    "sadhu": ("🙏", "Sādhu"),
+    "metta": ("💛", "Mettā"),
+    "anumodana": ("🪷", "Anumodanā"),
+}
+
+GROUP_KINDS = {
+    "monastery": "Monastery / Vihara",
+    "tradition": "Tradition",
+    "interest": "Interest",
+}
+
+EVENT_KINDS = {
+    "event": "Event",
+    "retreat": "Retreat",
+    "dana": "Dana need",
+    "notice": "Notice",
+}
+
+
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(255), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    display_name = db.Column(db.String(120), nullable=False)
+    role = db.Column(db.String(20), nullable=False, default="friend")
+    tradition = db.Column(db.String(120), default="")
+    monastery = db.Column(db.String(160), default="")
+    location = db.Column(db.String(120), default="")
+    bio = db.Column(db.Text, default="")
+    vassa = db.Column(db.Integer)  # rains retreats completed (monastics only)
+    is_admin = db.Column(db.Boolean, default=False)
+    # pending = waiting for an admin, active = can use the site, suspended = blocked
+    status = db.Column(db.String(20), nullable=False, default="pending")
+    created_at = db.Column(db.DateTime, default=now)
+
+    memberships = db.relationship("GroupMember", back_populates="user", cascade="all, delete-orphan")
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+
+    @property
+    def is_active(self):
+        # Flask-Login refuses to log in users whose is_active is False.
+        return self.status == "active"
+
+    @property
+    def is_monastic(self):
+        return self.role in MONASTIC_ROLES
+
+    @property
+    def role_label(self):
+        return ROLES.get(self.role, "Member")
+
+    @property
+    def initials(self):
+        parts = self.display_name.split()
+        return "".join(p[0] for p in parts[:2]).upper() or "?"
+
+    def group_ids(self):
+        return {m.group_id for m in self.memberships}
+
+
+class Connection(db.Model):
+    """A friend request. Once accepted, the two people are in each other's circle."""
+    id = db.Column(db.Integer, primary_key=True)
+    requester_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    addressee_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    status = db.Column(db.String(20), nullable=False, default="pending")
+    created_at = db.Column(db.DateTime, default=now)
+
+    requester = db.relationship("User", foreign_keys=[requester_id])
+    addressee = db.relationship("User", foreign_keys=[addressee_id])
+
+
+def connection_between(a_id, b_id):
+    return Connection.query.filter(
+        or_(
+            (Connection.requester_id == a_id) & (Connection.addressee_id == b_id),
+            (Connection.requester_id == b_id) & (Connection.addressee_id == a_id),
+        )
+    ).first()
+
+
+def connected_ids(user_id):
+    """IDs of everyone in this user's circle."""
+    rows = Connection.query.filter(
+        Connection.status == "accepted",
+        or_(Connection.requester_id == user_id, Connection.addressee_id == user_id),
+    ).all()
+    return {r.addressee_id if r.requester_id == user_id else r.requester_id for r in rows}
+
+
+class Group(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(120), nullable=False)
+    slug = db.Column(db.String(140), unique=True, nullable=False)
+    description = db.Column(db.Text, default="")
+    kind = db.Column(db.String(20), nullable=False, default="interest")
+    # A space for ordained people only: only monks, nuns and novices can join.
+    monastics_only = db.Column(db.Boolean, default=False)
+    created_by = db.Column(db.Integer, db.ForeignKey("user.id"))
+    created_at = db.Column(db.DateTime, default=now)
+
+    members = db.relationship("GroupMember", back_populates="group", cascade="all, delete-orphan")
+
+    @property
+    def kind_label(self):
+        return GROUP_KINDS.get(self.kind, "Group")
+
+    def is_member(self, user):
+        return any(m.user_id == user.id for m in self.members)
+
+    def is_group_admin(self, user):
+        return any(m.user_id == user.id and m.role == "admin" for m in self.members)
+
+    def can_join(self, user):
+        return user.is_monastic or not self.monastics_only
+
+    def content_visible_to(self, user):
+        return self.is_member(user) or not self.monastics_only
+
+
+class GroupMember(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    group_id = db.Column(db.Integer, db.ForeignKey("group.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    role = db.Column(db.String(20), default="member")  # admin or member
+    joined_at = db.Column(db.DateTime, default=now)
+
+    group = db.relationship("Group", back_populates="members")
+    user = db.relationship("User", back_populates="memberships")
+
+    __table_args__ = (db.UniqueConstraint("group_id", "user_id"),)
+
+
+class Post(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    author_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    group_id = db.Column(db.Integer, db.ForeignKey("group.id"))
+    body = db.Column(db.Text, nullable=False)
+    # everyone = any member can see it; circle = only your connections
+    visibility = db.Column(db.String(20), nullable=False, default="everyone")
+    created_at = db.Column(db.DateTime, default=now)
+
+    author = db.relationship("User")
+    group = db.relationship("Group")
+    comments = db.relationship("Comment", back_populates="post", cascade="all, delete-orphan",
+                               order_by="Comment.created_at")
+    reactions = db.relationship("Reaction", cascade="all, delete-orphan")
+
+    def reaction_counts(self):
+        counts = {k: 0 for k in REACTIONS}
+        for r in self.reactions:
+            counts[r.kind] = counts.get(r.kind, 0) + 1
+        return counts
+
+    def reaction_of(self, user):
+        return next((r.kind for r in self.reactions if r.user_id == user.id), None)
+
+
+def can_view_post(user, post):
+    if post.group_id:
+        return post.group.content_visible_to(user)
+    if post.visibility == "everyone" or post.author_id == user.id:
+        return True
+    return post.author_id in connected_ids(user.id)
+
+
+class Comment(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    post_id = db.Column(db.Integer, db.ForeignKey("post.id"), nullable=False)
+    author_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    body = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=now)
+
+    post = db.relationship("Post", back_populates="comments")
+    author = db.relationship("User")
+
+
+class Reaction(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    post_id = db.Column(db.Integer, db.ForeignKey("post.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    kind = db.Column(db.String(20), nullable=False)
+
+    __table_args__ = (db.UniqueConstraint("post_id", "user_id"),)
+
+
+class Event(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(160), nullable=False)
+    kind = db.Column(db.String(20), nullable=False, default="event")
+    description = db.Column(db.Text, default="")
+    starts_at = db.Column(db.DateTime)  # notices can leave this empty
+    location = db.Column(db.String(200), default="")
+    group_id = db.Column(db.Integer, db.ForeignKey("group.id"))
+    created_by = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    created_at = db.Column(db.DateTime, default=now)
+
+    creator = db.relationship("User")
+    group = db.relationship("Group")
+    rsvps = db.relationship("RSVP", cascade="all, delete-orphan")
+
+    @property
+    def kind_label(self):
+        return EVENT_KINDS.get(self.kind, "Event")
+
+    def visible_to(self, user):
+        return self.group is None or self.group.content_visible_to(user)
+
+    def rsvp_of(self, user):
+        return next((r.status for r in self.rsvps if r.user_id == user.id), None)
+
+    def count(self, status):
+        return sum(1 for r in self.rsvps if r.status == status)
+
+
+class RSVP(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    event_id = db.Column(db.Integer, db.ForeignKey("event.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    status = db.Column(db.String(20), nullable=False)  # going or interested
+
+    user = db.relationship("User")
+
+    __table_args__ = (db.UniqueConstraint("event_id", "user_id"),)
+
+
+class Message(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    sender_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    recipient_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    body = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=now)
+    read_at = db.Column(db.DateTime)
+
+    sender = db.relationship("User", foreign_keys=[sender_id])
+    recipient = db.relationship("User", foreign_keys=[recipient_id])
+
+
+class Notification(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    actor_id = db.Column(db.Integer, db.ForeignKey("user.id"))
+    text = db.Column(db.String(255), nullable=False)
+    link = db.Column(db.String(255), default="/")
+    is_read = db.Column(db.Boolean, default=False)
+    created_at = db.Column(db.DateTime, default=now)
+
+    actor = db.relationship("User", foreign_keys=[actor_id])
+
+
+def notify(user_id, actor, text, link):
+    """Queue a notification. Nobody is notified about their own actions."""
+    if actor and user_id == actor.id:
+        return
+    db.session.add(Notification(user_id=user_id, actor_id=actor.id if actor else None,
+                                text=text, link=link))
+
+
+class InviteCode(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    code = db.Column(db.String(40), unique=True, nullable=False)
+    note = db.Column(db.String(160), default="")  # e.g. "For Wat Pah Nanachat"
+    uses_left = db.Column(db.Integer, nullable=False, default=1)
+    created_by = db.Column(db.Integer, db.ForeignKey("user.id"))
+    created_at = db.Column(db.DateTime, default=now)
+
+
+class Report(db.Model):
+    """A member flagging a post, comment or person for an admin to look at."""
+    id = db.Column(db.Integer, primary_key=True)
+    reporter_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    target_type = db.Column(db.String(20), nullable=False)  # post, comment or user
+    target_id = db.Column(db.Integer, nullable=False)
+    reason = db.Column(db.Text, nullable=False)
+    resolved = db.Column(db.Boolean, default=False)
+    created_at = db.Column(db.DateTime, default=now)
+
+    reporter = db.relationship("User")

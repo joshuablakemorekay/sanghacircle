@@ -1,0 +1,116 @@
+{# Small reusable pieces of page. Import with: {% import "_macros.html" as ui %} #}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro person_chip(user, sub=True) %}
+<a class="chip" href="{{ url_for('main.profile', user_id=user.id) }}">
+  <span class="avatar role-{{ user.role }}">{{ user.initials }}</span>
+  <span>
+    <strong>{{ user.display_name }}</strong>
+    {% if sub %}<small>{{ user.role_label }}{% if user.monastery %} · {{ user.monastery }}{% endif %}</small>{% endif %}
+  </span>
+</a>
+{% endmacro %}
+
+{% macro composer(placeholder="Share something with your circle…", group=None) %}
+<form class="card composer" action="{{ url_for('main.create_post') }}" method="post">
+  {{ csrf() }}
+  <input type="hidden" name="next" value="{{ request.full_path }}">
+  {% if group %}<input type="hidden" name="group_id" value="{{ group.id }}">{% endif %}
+  <div class="composer-row">
+    <span class="avatar role-{{ current_user.role }}">{{ current_user.initials }}</span>
+    <textarea name="body" rows="3" maxlength="5000" placeholder="{{ placeholder }}" required></textarea>
+  </div>
+  <div class="composer-actions">
+    {% if not group %}
+    <select name="visibility" aria-label="Who can see this">
+      <option value="everyone">Everyone on SanghaCircle</option>
+      <option value="circle">Only my circle</option>
+    </select>
+    {% else %}
+    <small class="muted">Posting in {{ group.name }}</small>
+    {% endif %}
+    <button class="btn">Post</button>
+  </div>
+</form>
+{% endmacro %}
+
+{% macro post_card(post, full=False) %}
+<article class="card post" id="post-{{ post.id }}">
+  <div class="post-head">
+    {{ person_chip(post.author) }}
+    <div class="post-meta">
+      {% if post.group %}<a href="{{ url_for('groups.view', slug=post.group.slug) }}" class="tag">{{ post.group.name }}</a>{% endif %}
+      {% if post.visibility == 'circle' %}<span class="tag quiet" title="Only their circle can see this">Circle</span>{% endif %}
+      <a href="{{ url_for('main.view_post', post_id=post.id) }}" class="muted">{{ post.created_at|time_ago }}</a>
+    </div>
+  </div>
+  <div class="post-body">{{ post.body }}</div>
+
+  {% set counts = post.reaction_counts() %}
+  {% set mine = post.reaction_of(current_user) %}
+  <div class="reactions">
+    {% for key, (emoji, label) in REACTIONS.items() %}
+    <form action="{{ url_for('main.react', post_id=post.id) }}" method="post" class="inline">
+      {{ csrf() }}
+      <input type="hidden" name="kind" value="{{ key }}">
+      <input type="hidden" name="next" value="{{ request.full_path }}#post-{{ post.id }}">
+      <button class="react {{ 'on' if mine == key }}" title="{{ label }}" aria-pressed="{{ 'true' if mine == key else 'false' }}">
+        {{ emoji }} {{ label }}{% if counts[key] %} <b>{{ counts[key] }}</b>{% endif %}
+      </button>
+    </form>
+    {% endfor %}
+  </div>
+
+  {% set shown = post.comments if full else post.comments[-3:] %}
+  <div class="comments">
+    {% if not full and post.comments|length > 3 %}
+      <a class="muted small" href="{{ url_for('main.view_post', post_id=post.id) }}">See all {{ post.comments|length }} comments</a>
+    {% endif %}
+    {% for c in shown %}
+    <div class="comment">
+      <span class="avatar xs role-{{ c.author.role }}">{{ c.author.initials }}</span>
+      <div class="bubble">
+        <a href="{{ url_for('main.profile', user_id=c.author.id) }}"><strong>{{ c.author.display_name }}</strong></a>
+        {{ c.body }}
+        <div class="small muted">{{ c.created_at|time_ago }}
+          {% if current_user.id in (c.author_id, post.author_id) or current_user.is_admin %}
+          · <form class="inline" method="post" action="{{ url_for('main.delete_comment', comment_id=c.id) }}">{{ csrf() }}<input type="hidden" name="next" value="{{ request.full_path }}"><button class="link small">Delete</button></form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+    <form class="comment-form" action="{{ url_for('main.comment', post_id=post.id) }}" method="post">
+      {{ csrf() }}
+      <input type="hidden" name="next" value="{{ request.full_path }}#post-{{ post.id }}">
+      <input name="body" maxlength="2000" placeholder="Write a comment…" required aria-label="Write a comment">
+      <button class="btn small">Reply</button>
+    </form>
+  </div>
+
+  <details class="post-tools">
+    <summary class="muted small">More</summary>
+    {% if post.author_id == current_user.id or current_user.is_admin %}
+    <form method="post" action="{{ url_for('main.delete_post', post_id=post.id) }}" class="inline">
+      {{ csrf() }}<input type="hidden" name="next" value="{{ url_for('main.feed') }}">
+      <button class="link small danger">Delete post</button>
+    </form>
+    {% endif %}
+    {% if post.author_id != current_user.id %}
+    {{ report_form('post', post.id) }}
+    {% endif %}
+  </details>
+</article>
+{% endmacro %}
+
+{% macro report_form(target_type, target_id) %}
+<form method="post" action="{{ url_for('main.report') }}" class="report-form">
+  {{ csrf() }}
+  <input type="hidden" name="target_type" value="{{ target_type }}">
+  <input type="hidden" name="target_id" value="{{ target_id }}">
+  <input type="hidden" name="next" value="{{ request.full_path }}">
+  <input name="reason" maxlength="1000" placeholder="What's wrong? (sent privately to an admin)">
+  <button class="btn small ghost">Report</button>
+</form>
+{% endmacro %}

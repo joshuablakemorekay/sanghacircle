@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Log in · SanghaCircle{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="auth-intro">
+    <h1>SanghaCircle</h1>
+    <p>Stay in touch with your Sangha: monasteries, teachers, Dhamma friends and supporters, wherever they are.</p>
+  </div>
+  <form class="card form" method="post">
+    {{ ui.csrf() }}
+    <label>Email <input type="email" name="email" required autofocus></label>
+    <label>Password <input type="password" name="password" required></label>
+    <button class="btn">Log in</button>
+    <p class="small">New here? <a href="{{ url_for('auth.register') }}">Join SanghaCircle</a></p>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}{{ partner.display_name }} · Messages{% endblock %}
+{% block content %}
+<section class="narrow">
+  <p><a href="{{ url_for('messages.inbox') }}">← All messages</a></p>
+  <div class="card chat">
+    <div class="chat-head">{{ ui.person_chip(partner) }}</div>
+    <div class="chat-log" id="chat-log"
+         data-since-url="{{ url_for('messages.since', user_id=partner.id, last_id=0) }}"
+         data-last-id="{{ messages[-1].id if messages else 0 }}">
+      {% for m in messages %}
+      <div class="msg {{ 'mine' if m.sender_id == current_user.id else 'theirs' }}">
+        <div class="msg-body">{{ m.body }}</div>
+        <small class="muted">{{ m.created_at.strftime('%d %b, %H:%M') }}</small>
+      </div>
+      {% else %}
+      <p class="muted center" id="chat-empty">Say hello 🙏</p>
+      {% endfor %}
+    </div>
+    {% if in_circle %}
+    <form class="chat-form" method="post">
+      {{ ui.csrf() }}
+      <textarea name="body" rows="2" maxlength="4000" placeholder="Write a message…" required aria-label="Message"></textarea>
+      <button class="btn">Send</button>
+    </form>
+    {% else %}
+    <p class="muted small">{{ partner.display_name }} is no longer in your circle, so you can't send new messages.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='chat.js') }}"></script>{% endblock %}

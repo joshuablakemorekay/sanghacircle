@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Notifications · SanghaCircle{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Notifications</h1>
+  <div class="card">
+    {% for n in notes %}
+    <a class="note {{ 'unread' if n.id in unread_ids }}" href="{{ n.link }}">
+      {% if n.actor %}<span class="avatar sm role-{{ n.actor.role }}">{{ n.actor.initials }}</span>{% else %}<span class="avatar sm">☸</span>{% endif %}
+      <span>{{ n.text }}<br><small class="muted">{{ n.created_at|time_ago }}</small></span>
+    </a>
+    {% else %}
+    <p class="muted">Nothing yet. When someone replies, reacts or asks to join your circle, you'll see it here.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

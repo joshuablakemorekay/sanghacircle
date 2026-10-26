@@ -1,0 +1,233 @@
+"""Tests for the main rules of SanghaCircle. Run with: .\\.venv\\Scripts\\python.exe -m pytest"""
+import pytest
+
+from app import create_app
+from models import Connection, Event, Group, GroupMember, InviteCode, Message, Notification, Post, User, db
+
+
+@pytest.fixture
+def app():
+    app = create_app({
+        "TESTING": True,
+        "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+        "WTF_CSRF_ENABLED": False,
+    })
+    with app.app_context():
+        yield app
+
+
+@pytest.fixture
+def client(app):
+    return app.test_client()
+
+
+def make_user(name, role="layman", status="active", admin=False):
+    user = User(email=f"{name.lower().replace(' ', '')}@example.com", display_name=name,
+                role=role, status=status, is_admin=admin)
+    user.set_password("password123")
+    db.session.add(user)
+    db.session.commit()
+    return user
+
+
+def login(client, user):
+    return client.post("/login", data={"email": user.email, "password": "password123"})
+
+
+def connect(a, b):
+    db.session.add(Connection(requester_id=a.id, addressee_id=b.id, status="accepted"))
+    db.session.commit()
+
+
+def register(client, **extra):
+    data = {"display_name": "New Person", "email": "new@example.com",
+            "password": "password123", "role": "laywoman"}
+    data.update(extra)
+    return client.post("/register", data=data)
+
+
+# ---------- Joining ----------
+
+def test_first_account_becomes_admin(client):
+    register(client)
+    user = User.query.one()
+    assert user.is_admin and user.status == "active"
+
+
+def test_without_a_code_you_wait_for_approval(client):
+    make_user("Admin", admin=True)
+    register(client)
+    user = User.query.filter_by(email="new@example.com").one()
+    assert user.status == "pending"
+    response = client.post("/login", data={"email": "new@example.com", "password": "password123"})
+    assert b"waiting for approval" in response.data
+
+
+def test_invite_code_lets_you_straight_in_and_gets_used_up(client):
+    make_user("Admin", admin=True)
+    db.session.add(InviteCode(code="ABC123", uses_left=1))
+    db.session.commit()
+    register(client, invite_code="abc123")
+    assert User.query.filter_by(email="new@example.com").one().status == "active"
+    assert InviteCode.query.one().uses_left == 0
+
+    client.post("/logout")
+    response = register(client, email="other@example.com", invite_code="ABC123")
+    assert response.status_code == 400  # code is used up
+
+
+def test_admin_approves_a_pending_member(client):
+    admin = make_user("Admin", admin=True)
+    waiting = make_user("Waiting", status="pending")
+    login(client, admin)
+    client.post(f"/admin/users/{waiting.id}/approve")
+    assert db.session.get(User, waiting.id).status == "active"
+
+
+def test_non_admin_cannot_open_admin(client):
+    login(client, make_user("Somebody"))
+    assert client.get("/admin/").status_code == 403
+
+
+def test_suspended_member_is_logged_out(client):
+    user = make_user("Soon Suspended")
+    login(client, user)
+    user.status = "suspended"
+    db.session.commit()
+    response = client.get("/")
+    assert response.status_code == 302 and "/login" in response.location
+
+
+# ---------- Posts and reactions ----------
+
+def test_post_react_and_comment(client):
+    author = make_user("Author")
+    friend = make_user("Friend")
+    connect(author, friend)
+
+    login(client, author)
+    client.post("/post", data={"body": "May all beings be well"})
+    post = Post.query.one()
+
+    client.post("/logout")
+    login(client, friend)
+    client.post(f"/post/{post.id}/react", data={"kind": "sadhu"})
+    client.post(f"/post/{post.id}/comment", data={"body": "Sādhu sādhu"})
+    assert post.reaction_counts()["sadhu"] == 1
+    assert len(post.comments) == 1
+    assert Notification.query.filter_by(user_id=author.id).count() == 2
+
+    client.post(f"/post/{post.id}/react", data={"kind": "sadhu"})  # pressing again removes it
+    assert post.reaction_counts()["sadhu"] == 0
+
+
+def test_circle_only_posts_are_hidden_from_strangers(client):
+    author = make_user("Author")
+    stranger = make_user("Stranger")
+    db.session.add(Post(author_id=author.id, body="private news", visibility="circle"))
+    db.session.commit()
+    post = Post.query.one()
+
+    login(client, stranger)
+    assert client.get(f"/post/{post.id}").status_code == 404
+    assert b"private news" not in client.get("/?tab=everyone").data
+
+
+def test_cannot_delete_someone_elses_post(client):
+    author = make_user("Author")
+    db.session.add(Post(author_id=author.id, body="mine"))
+    db.session.commit()
+    login(client, make_user("Other"))
+    assert client.post(f"/post/{Post.query.one().id}/delete").status_code == 403
+
+
+# ---------- Circle ----------
+
+def test_connection_request_and_accept(client):
+    a = make_user("Asker")
+    b = make_user("Answerer")
+    login(client, a)
+    client.post(f"/connect/{b.id}")
+    assert Connection.query.one().status == "pending"
+
+    client.post("/logout")
+    login(client, b)
+    client.post(f"/connect/{a.id}")
+    assert Connection.query.one().status == "accepted"
+
+
+# ---------- Groups ----------
+
+def test_monastics_only_group(client):
+    monk = make_user("Bhante", role="monk")
+    lay = make_user("Lay Friend", role="layman")
+    login(client, monk)
+    client.post("/groups/new", data={"name": "Bhikkhu Sangha UK", "kind": "tradition", "monastics_only": "1"})
+    group = Group.query.one()
+    client.post("/post", data={"body": "Uposatha this Sunday", "group_id": group.id})
+
+    client.post("/logout")
+    login(client, lay)
+    client.post(f"/groups/{group.slug}/join")
+    assert GroupMember.query.filter_by(user_id=lay.id).count() == 0
+    assert b"Uposatha this Sunday" not in client.get(f"/groups/{group.slug}").data
+    assert client.get(f"/post/{Post.query.one().id}").status_code == 404
+
+
+def test_cannot_post_in_a_group_you_have_not_joined(client):
+    owner = make_user("Owner")
+    login(client, owner)
+    client.post("/groups/new", data={"name": "Meditation Friends", "kind": "interest"})
+    group = Group.query.one()
+    client.post("/logout")
+    login(client, make_user("Outsider"))
+    assert client.post("/post", data={"body": "hi", "group_id": group.id}).status_code == 403
+
+
+# ---------- Events ----------
+
+def test_create_event_and_rsvp(client):
+    user = make_user("Organiser")
+    login(client, user)
+    client.post("/events/new", data={"title": "Kathina", "kind": "event",
+                                     "starts_at": "2099-11-01T10:00", "location": "The vihara"})
+    event = Event.query.one()
+    client.post(f"/events/{event.id}/rsvp", data={"status": "going"})
+    assert event.count("going") == 1
+    assert b"Kathina" in client.get("/events/").data
+
+
+def test_event_needs_a_date_but_notice_does_not(client):
+    login(client, make_user("Organiser"))
+    assert client.post("/events/new", data={"title": "No date", "kind": "retreat"}).status_code == 400
+    client.post("/events/new", data={"title": "Robes needed", "kind": "notice"})
+    assert Event.query.one().starts_at is None
+
+
+# ---------- Messages ----------
+
+def test_messages_only_within_your_circle(client):
+    a = make_user("Sender")
+    b = make_user("Friend")
+    stranger = make_user("Stranger")
+    connect(a, b)
+    login(client, a)
+
+    client.post(f"/messages/{b.id}", data={"body": "Hello friend"})
+    assert Message.query.count() == 1
+    assert client.post(f"/messages/{stranger.id}", data={"body": "hi"}).status_code == 403
+
+    client.post("/logout")
+    login(client, b)
+    data = client.get(f"/messages/{a.id}/since/0").get_json()
+    assert data[0]["body"] == "Hello friend" and data[0]["mine"] is False
+    assert Message.query.one().read_at is not None
+
+
+def test_pages_load(client):
+    user = make_user("Visitor", role="monk")
+    login(client, user)
+    for url in ["/", "/?tab=everyone", "/circle", "/groups/", "/groups/new", "/events/",
+                "/events/new", "/messages/", "/notifications", "/search?q=vis",
+                f"/u/{user.id}", "/profile/edit"]:
+        assert client.get(url).status_code == 200, url

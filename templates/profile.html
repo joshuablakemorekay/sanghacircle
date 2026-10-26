@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}{{ person.display_name }} · SanghaCircle{% endblock %}
+{% block content %}
+<section class="narrow">
+  <div class="card profile-head">
+    <div class="cover role-{{ person.role }}"></div>
+    <div class="profile-id">
+      <span class="avatar xl role-{{ person.role }}">{{ person.initials }}</span>
+      <div>
+        <h1>{{ person.display_name }}</h1>
+        <p class="muted">
+          <span class="tag">{{ person.role_label }}</span>
+          {% if person.vassa is not none %}<span class="tag quiet">{{ person.vassa }} vassa</span>{% endif %}
+          {% if person.tradition %}{{ person.tradition }}{% endif %}
+        </p>
+        {% if person.monastery %}<p>🏯 {{ person.monastery }}</p>{% endif %}
+        {% if person.location %}<p>📍 {{ person.location }}</p>{% endif %}
+        <p class="small muted">{{ circle_size }} in their circle · joined {{ person.created_at.strftime('%B %Y') }}</p>
+      </div>
+    </div>
+    {% if person.bio %}<p class="bio">{{ person.bio }}</p>{% endif %}
+
+    <div class="profile-actions">
+      {% if person.id == current_user.id %}
+        <a class="btn" href="{{ url_for('main.edit_profile') }}">Edit profile</a>
+      {% else %}
+        {% if not link %}
+          <form method="post" action="{{ url_for('main.connect', user_id=person.id) }}" class="inline">
+            {{ ui.csrf() }}<input type="hidden" name="next" value="{{ request.full_path }}">
+            <button class="btn">Add to circle</button>
+          </form>
+        {% elif link.status == 'pending' and link.addressee_id == current_user.id %}
+          <form method="post" action="{{ url_for('main.connect', user_id=person.id) }}" class="inline">
+            {{ ui.csrf() }}<input type="hidden" name="next" value="{{ request.full_path }}">
+            <button class="btn">Accept request</button>
+          </form>
+        {% elif link.status == 'pending' %}
+          <span class="tag quiet">Request sent</span>
+        {% else %}
+          <a class="btn" href="{{ url_for('messages.thread', user_id=person.id) }}">Message</a>
+          <form method="post" action="{{ url_for('main.disconnect', user_id=person.id) }}" class="inline">
+            {{ ui.csrf() }}<input type="hidden" name="next" value="{{ request.full_path }}">
+            <button class="btn ghost">Remove from circle</button>
+          </form>
+        {% endif %}
+        {% if current_user.is_admin and person.status == 'active' %}
+          <form method="post" action="{{ url_for('admin.user_action', user_id=person.id, action='suspend') }}" class="inline">
+            {{ ui.csrf() }}<button class="btn ghost danger">Suspend</button>
+          </form>
+        {% endif %}
+      {% endif %}
+    </div>
+    {% if person.id != current_user.id %}
+    <details class="post-tools"><summary class="muted small">Report this person</summary>{{ ui.report_form('user', person.id) }}</details>
+    {% endif %}
+  </div>
+
+  <h2>Posts</h2>
+  {% if person.id == current_user.id %}{{ ui.composer() }}{% endif %}
+  {% for post in posts %}
+    {{ ui.post_card(post) }}
+  {% else %}
+    <p class="muted">No posts to show yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}

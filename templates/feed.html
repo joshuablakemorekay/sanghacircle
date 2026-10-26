@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block page_class %}with-side{% endblock %}
+{% block content %}
+<section class="main-col">
+  {{ ui.composer() }}
+  <div class="tabs">
+    <a href="{{ url_for('main.feed', tab='circle') }}" class="{{ 'on' if tab == 'circle' }}">My circle &amp; groups</a>
+    <a href="{{ url_for('main.feed', tab='everyone') }}" class="{{ 'on' if tab == 'everyone' }}">Everyone</a>
+  </div>
+  {% for post in posts %}
+    {{ ui.post_card(post) }}
+  {% else %}
+    <div class="card empty">
+      {% if tab == 'circle' %}
+        <p>Your feed is quiet. Add people to your circle or join a group, and their posts will show up here.</p>
+        <p><a class="btn" href="{{ url_for('groups.index') }}">Find a group</a> <a class="btn ghost" href="{{ url_for('main.feed', tab='everyone') }}">See everyone's posts</a></p>
+      {% else %}
+        <p>Nobody has posted yet. Be the first.</p>
+      {% endif %}
+    </div>
+  {% endfor %}
+</section>
+
+<aside class="side-col">
+  <div class="card">
+    <h3>People you may know</h3>
+    {% for person in suggestions %}
+    <div class="row-between">
+      {{ ui.person_chip(person) }}
+      <form method="post" action="{{ url_for('main.connect', user_id=person.id) }}">
+        {{ ui.csrf() }}<input type="hidden" name="next" value="{{ request.full_path }}">
+        <button class="btn small ghost">Add</button>
+      </form>
+    </div>
+    {% else %}
+    <p class="muted small">As more people join, suggestions will appear here.</p>
+    {% endfor %}
+    <a class="small" href="{{ url_for('main.circle') }}">See your circle</a>
+  </div>
+  <div class="card">
+    <h3>Coming up</h3>
+    <p class="small"><a href="{{ url_for('events.index') }}">Events &amp; notices</a>: retreats, Kathina, dana needs and more.</p>
+    <a class="btn small" href="{{ url_for('events.new') }}">Add an event</a>
+  </div>
+</aside>
+{% endblock %}

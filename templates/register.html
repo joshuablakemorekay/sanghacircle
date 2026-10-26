@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Join SanghaCircle{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="auth-intro">
+    <h1>Join SanghaCircle</h1>
+    <p>A meeting place for monks, nuns, lay men and women, and anyone who would like to be part of the Sangha's wider circle.</p>
+    <p class="muted">Have an invite code from a monastery or a member? Enter it and you're in straight away. No code? Leave it blank and an admin will approve your request.</p>
+  </div>
+  <form class="card form" method="post">
+    {{ ui.csrf() }}
+    <label>Your name <input name="display_name" value="{{ form.get('display_name', '') }}" maxlength="120" required placeholder="As you'd like to be known, e.g. Bhante Anando or Sarah Jones"></label>
+    <label>Email <input type="email" name="email" value="{{ form.get('email', '') }}" maxlength="255" required></label>
+    <label>Password <input type="password" name="password" minlength="8" required></label>
+    <label>I am a…
+      <select name="role">
+        {% for key, label in ROLES.items() %}
+        <option value="{{ key }}" {{ 'selected' if form.get('role', 'friend') == key }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Tradition (optional) <input name="tradition" value="{{ form.get('tradition', '') }}" maxlength="120"></label>
+    <label>Monastery or vihara (optional) <input name="monastery" value="{{ form.get('monastery', '') }}" maxlength="160"></label>
+    <label>Invite code (optional) <input name="invite_code" value="{{ form.get('invite_code', '') }}" maxlength="40" autocomplete="off"></label>
+    <button class="btn">Join</button>
+    <p class="small">Already a member? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </form>
+</section>
+{% endblock %}

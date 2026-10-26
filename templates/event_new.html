@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Add an event · SanghaCircle{% endblock %}
+{% block content %}
+<section class="narrow">
+  <form class="card form" method="post">
+    {{ ui.csrf() }}
+    <h1>Add an event or notice</h1>
+    <label>Type
+      <select name="kind">
+        {% for key, label in [('event', 'Event'), ('retreat', 'Retreat'), ('dana', 'Dana need'), ('notice', 'Notice (no date)')] %}
+        <option value="{{ key }}" {{ 'selected' if form.get('kind') == key }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Title <input name="title" value="{{ form.get('title', '') }}" maxlength="160" required placeholder="e.g. Kathina at the vihara"></label>
+    <label>Date and time <input type="datetime-local" name="starts_at" value="{{ form.get('starts_at', '') }}"></label>
+    <label>Where <input name="location" value="{{ form.get('location', '') }}" maxlength="200" placeholder="A place, or 'Online'"></label>
+    <label>Details <textarea name="description" rows="5" maxlength="5000">{{ form.get('description', '') }}</textarea></label>
+    <label>Share with
+      <select name="group_id">
+        <option value="">Everyone on SanghaCircle</option>
+        {% for g in groups %}
+        <option value="{{ g.id }}" {{ 'selected' if form.get('group_id')|string == g.id|string }}>{{ g.name }} only</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="btn">Publish</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,113 @@
+"""SanghaCircle: a social network for the Sangha and everyone who supports it.
+
+Run locally with:  .\\.venv\\Scripts\\python.exe app.py
+"""
+import os
+from datetime import datetime
+
+from flask import Flask, redirect, url_for, flash
+from flask_login import LoginManager, current_user, logout_user
+from flask_wtf.csrf import CSRFProtect
+
+from models import REACTIONS, ROLES, Message, Notification, User, db, now
+
+csrf = CSRFProtect()
+login_manager = LoginManager()
+login_manager.login_view = "auth.login"
+login_manager.login_message = "Please log in to continue."
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    return db.session.get(User, int(user_id))
+
+
+def database_url():
+    url = os.environ.get("DATABASE_URL", "")
+    # Render hands out "postgres://...". Tell SQLAlchemy to use the psycopg (v3) driver.
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            url = "postgresql+psycopg://" + url[len(prefix):]
+    # A relative SQLite path lands in the instance/ folder.
+    return url or "sqlite:///sanghacircle.db"
+
+
+def time_ago(value):
+    if not value:
+        return ""
+    seconds = int((now() - value).total_seconds())
+    if seconds < 60:
+        return "just now"
+    for unit, size in (("day", 86400), ("hour", 3600), ("minute", 60)):
+        if seconds >= size:
+            n = seconds // size
+            if unit == "day" and n > 6:
+                return value.strftime("%d %b %Y")
+            return f"{n} {unit}{'s' if n != 1 else ''} ago"
+    return ""
+
+
+def nice_date(value):
+    if not value:
+        return ""
+    return value.strftime("%a %d %b %Y, %H:%M")
+
+
+def create_app(test_config=None):
+    app = Flask(__name__, instance_relative_config=True)
+    app.config.from_mapping(
+        SECRET_KEY=os.environ.get("SECRET_KEY", "dev-only-change-me"),
+        SQLALCHEMY_DATABASE_URI=database_url(),
+        MAX_CONTENT_LENGTH=1024 * 1024,
+    )
+    if test_config:
+        app.config.update(test_config)
+    os.makedirs(app.instance_path, exist_ok=True)
+
+    db.init_app(app)
+    csrf.init_app(app)
+    login_manager.init_app(app)
+
+    from routes.admin import bp as admin_bp
+    from routes.auth import bp as auth_bp
+    from routes.events import bp as events_bp
+    from routes.groups import bp as groups_bp
+    from routes.main import bp as main_bp
+    from routes.messages import bp as messages_bp
+
+    for bp in (auth_bp, main_bp, groups_bp, events_bp, messages_bp, admin_bp):
+        app.register_blueprint(bp)
+
+    app.jinja_env.filters["time_ago"] = time_ago
+    app.jinja_env.filters["nice_date"] = nice_date
+
+    @app.before_request
+    def drop_suspended_users():
+        # If an admin suspends someone, their open session ends on the next click.
+        if current_user.is_authenticated and not current_user.is_active:
+            logout_user()
+            flash("Your account is not active right now.", "error")
+            return redirect(url_for("auth.login"))
+
+    @app.context_processor
+    def badge_counts():
+        if not current_user.is_authenticated:
+            return {"ROLES": ROLES, "REACTIONS": REACTIONS}
+        unread_messages = Message.query.filter_by(recipient_id=current_user.id, read_at=None).count()
+        unread_notes = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
+        return {
+            "ROLES": ROLES,
+            "REACTIONS": REACTIONS,
+            "unread_messages": unread_messages,
+            "unread_notes": unread_notes,
+            "current_year": datetime.now().year,
+        }
+
+    with app.app_context():
+        db.create_all()
+
+    return app
+
+
+if __name__ == "__main__":
+    create_app().run(debug=True, port=5070)

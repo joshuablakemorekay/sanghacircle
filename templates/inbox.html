@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Messages · SanghaCircle{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Messages</h1>
+  <p class="muted small">You can message anyone in your circle.</p>
+  <div class="card">
+    {% for t in threads %}
+    <a class="note {{ 'unread' if t.unread }}" href="{{ url_for('messages.thread', user_id=t.partner.id) }}">
+      <span class="avatar role-{{ t.partner.role }}">{{ t.partner.initials }}</span>
+      <span class="grow">
+        <strong>{{ t.partner.display_name }}</strong>{% if t.unread %} <span class="badge">{{ t.unread }}</span>{% endif %}<br>
+        <small class="muted">{{ 'You: ' if t.last.sender_id == current_user.id }}{{ t.last.body|truncate(70) }} · {{ t.last.created_at|time_ago }}</small>
+      </span>
+    </a>
+    {% else %}
+    <p class="muted">No conversations yet.</p>
+    {% endfor %}
+  </div>
+  {% if circle %}
+  <div class="card">
+    <h3>Start a conversation</h3>
+    {% for person in circle %}
+    <div class="row-between">{{ ui.person_chip(person) }}<a class="btn small ghost" href="{{ url_for('messages.thread', user_id=person.id) }}">Message</a></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,281 @@
+"""The heart of the site: the feed, posts, profiles, your circle and search."""
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
+from sqlalchemy import and_, or_
+
+from models import (REACTIONS, ROLES, Comment, Connection, Group, GroupMember, Notification, Post,
+                    Reaction, Report, User, can_view_post, connected_ids, connection_between, db,
+                    notify)
+from routes import clean
+
+bp = Blueprint("main", __name__)
+
+
+def back(default="main.feed"):
+    """Send the member back to the page they came from (only within our site)."""
+    target = request.form.get("next") or ""
+    if target.startswith("/") and not target.startswith("//"):
+        return redirect(target)
+    return redirect(url_for(default))
+
+
+@bp.route("/")
+@login_required
+def feed():
+    tab = request.args.get("tab", "circle")
+    if tab == "everyone":
+        query = Post.query.filter(Post.group_id.is_(None), Post.visibility == "everyone")
+    else:
+        tab = "circle"
+        people = connected_ids(current_user.id) | {current_user.id}
+        query = Post.query.filter(or_(
+            and_(Post.group_id.is_(None), Post.author_id.in_(people)),
+            Post.group_id.in_(current_user.group_ids() or {0}),
+        ))
+    posts = query.order_by(Post.created_at.desc()).limit(50).all()
+    return render_template("feed.html", posts=posts, tab=tab, suggestions=suggestions(4))
+
+
+@bp.route("/post", methods=["POST"])
+@login_required
+def create_post():
+    body = clean(request.form.get("body"), 5000)
+    if not body:
+        flash("Write something first.", "error")
+        return back()
+
+    group = None
+    group_id = request.form.get("group_id", type=int)
+    if group_id:
+        group = db.get_or_404(Group, group_id)
+        if not group.is_member(current_user):
+            abort(403)
+
+    visibility = request.form.get("visibility", "everyone")
+    if visibility not in ("everyone", "circle"):
+        visibility = "everyone"
+
+    db.session.add(Post(author_id=current_user.id, body=body, visibility=visibility,
+                        group_id=group.id if group else None))
+    db.session.commit()
+    return back()
+
+
+def get_visible_post(post_id):
+    post = db.get_or_404(Post, post_id)
+    if not can_view_post(current_user, post):
+        abort(404)
+    return post
+
+
+@bp.route("/post/<int:post_id>")
+@login_required
+def view_post(post_id):
+    return render_template("post.html", post=get_visible_post(post_id))
+
+
+@bp.route("/post/<int:post_id>/comment", methods=["POST"])
+@login_required
+def comment(post_id):
+    post = get_visible_post(post_id)
+    body = clean(request.form.get("body"), 2000)
+    if body:
+        db.session.add(Comment(post_id=post.id, author_id=current_user.id, body=body))
+        notify(post.author_id, current_user, f"{current_user.display_name} commented on your post.",
+               url_for("main.view_post", post_id=post.id))
+        db.session.commit()
+    return back()
+
+
+@bp.route("/post/<int:post_id>/react", methods=["POST"])
+@login_required
+def react(post_id):
+    post = get_visible_post(post_id)
+    kind = request.form.get("kind")
+    if kind not in REACTIONS:
+        abort(400)
+
+    existing = Reaction.query.filter_by(post_id=post.id, user_id=current_user.id).first()
+    if existing and existing.kind == kind:
+        db.session.delete(existing)  # pressing the same reaction again takes it back
+    elif existing:
+        existing.kind = kind
+    else:
+        db.session.add(Reaction(post_id=post.id, user_id=current_user.id, kind=kind))
+        label = REACTIONS[kind][1]
+        notify(post.author_id, current_user, f"{current_user.display_name} said {label} to your post.",
+               url_for("main.view_post", post_id=post.id))
+    db.session.commit()
+    return back()
+
+
+@bp.route("/post/<int:post_id>/delete", methods=["POST"])
+@login_required
+def delete_post(post_id):
+    post = db.get_or_404(Post, post_id)
+    if post.author_id != current_user.id and not current_user.is_admin:
+        abort(403)
+    db.session.delete(post)
+    db.session.commit()
+    flash("Post deleted.", "success")
+    return back()
+
+
+@bp.route("/comment/<int:comment_id>/delete", methods=["POST"])
+@login_required
+def delete_comment(comment_id):
+    item = db.get_or_404(Comment, comment_id)
+    if current_user.id not in (item.author_id, item.post.author_id) and not current_user.is_admin:
+        abort(403)
+    db.session.delete(item)
+    db.session.commit()
+    return back()
+
+
+# ---------- Profiles ----------
+
+@bp.route("/u/<int:user_id>")
+@login_required
+def profile(user_id):
+    person = db.get_or_404(User, user_id)
+    if person.status != "active" and not current_user.is_admin:
+        abort(404)
+    posts = [p for p in Post.query.filter_by(author_id=person.id)
+             .order_by(Post.created_at.desc()).limit(50) if can_view_post(current_user, p)]
+    link = connection_between(current_user.id, person.id)
+    circle_size = len(connected_ids(person.id))
+    return render_template("profile.html", person=person, posts=posts, link=link,
+                           circle_size=circle_size)
+
+
+@bp.route("/profile/edit", methods=["GET", "POST"])
+@login_required
+def edit_profile():
+    if request.method == "POST":
+        f = request.form
+        current_user.display_name = clean(f.get("display_name"), 120) or current_user.display_name
+        if f.get("role") in ROLES:
+            current_user.role = f.get("role")
+        current_user.tradition = clean(f.get("tradition"), 120)
+        current_user.monastery = clean(f.get("monastery"), 160)
+        current_user.location = clean(f.get("location"), 120)
+        current_user.bio = clean(f.get("bio"), 2000)
+        vassa = f.get("vassa", type=int)
+        current_user.vassa = vassa if current_user.is_monastic and vassa is not None and vassa >= 0 else None
+        db.session.commit()
+        flash("Profile saved.", "success")
+        return redirect(url_for("main.profile", user_id=current_user.id))
+    return render_template("edit_profile.html")
+
+
+# ---------- Your circle (Facebook's "friends") ----------
+
+def suggestions(limit=8):
+    """People you may know: members who share a group or monastery with you."""
+    mine = connected_ids(current_user.id) | {current_user.id}
+    pending = {c.addressee_id if c.requester_id == current_user.id else c.requester_id
+               for c in Connection.query.filter(or_(Connection.requester_id == current_user.id,
+                                                    Connection.addressee_id == current_user.id))}
+    exclude = mine | pending
+
+    shared = set()
+    if current_user.group_ids():
+        shared = {m.user_id for m in GroupMember.query.filter(
+            GroupMember.group_id.in_(current_user.group_ids()))}
+    query = User.query.filter(User.status == "active", User.id.notin_(exclude))
+    if current_user.monastery:
+        same_place = or_(User.id.in_(shared or {0}), User.monastery == current_user.monastery)
+    else:
+        same_place = User.id.in_(shared or {0})
+    people = query.filter(same_place).limit(limit).all()
+    if len(people) < limit:  # top up with the newest members
+        seen = exclude | {p.id for p in people}
+        people += query.filter(User.id.notin_(seen)).order_by(User.created_at.desc()) \
+            .limit(limit - len(people)).all()
+    return people
+
+
+@bp.route("/circle")
+@login_required
+def circle():
+    incoming = Connection.query.filter_by(addressee_id=current_user.id, status="pending").all()
+    outgoing = Connection.query.filter_by(requester_id=current_user.id, status="pending").all()
+    friends = User.query.filter(User.id.in_(connected_ids(current_user.id) or {0})) \
+        .order_by(User.display_name).all()
+    return render_template("circle.html", incoming=incoming, outgoing=outgoing, friends=friends,
+                           suggestions=suggestions())
+
+
+@bp.route("/connect/<int:user_id>", methods=["POST"])
+@login_required
+def connect(user_id):
+    person = db.get_or_404(User, user_id)
+    if person.id == current_user.id or person.status != "active":
+        abort(400)
+    link = connection_between(current_user.id, person.id)
+    if link is None:
+        db.session.add(Connection(requester_id=current_user.id, addressee_id=person.id))
+        notify(person.id, current_user, f"{current_user.display_name} would like to join your circle.",
+               url_for("main.circle"))
+        flash(f"Request sent to {person.display_name}.", "success")
+    elif link.status == "pending" and link.addressee_id == current_user.id:
+        link.status = "accepted"  # they already asked us, so this accepts
+        notify(person.id, current_user, f"{current_user.display_name} accepted your request.",
+               url_for("main.profile", user_id=current_user.id))
+    db.session.commit()
+    return back("main.circle")
+
+
+@bp.route("/connect/<int:user_id>/remove", methods=["POST"])
+@login_required
+def disconnect(user_id):
+    link = connection_between(current_user.id, user_id)
+    if link:
+        db.session.delete(link)
+        db.session.commit()
+    return back("main.circle")
+
+
+# ---------- Search, notifications, reports ----------
+
+@bp.route("/search")
+@login_required
+def search():
+    q = clean(request.args.get("q"), 80)
+    people, groups = [], []
+    if q:
+        like = f"%{q}%"
+        people = User.query.filter(User.status == "active", or_(
+            User.display_name.ilike(like), User.monastery.ilike(like),
+            User.tradition.ilike(like), User.location.ilike(like))).limit(30).all()
+        groups = Group.query.filter(or_(Group.name.ilike(like), Group.description.ilike(like))) \
+            .limit(30).all()
+    return render_template("search.html", q=q, people=people, groups=groups)
+
+
+@bp.route("/notifications")
+@login_required
+def notifications():
+    notes = Notification.query.filter_by(user_id=current_user.id) \
+        .order_by(Notification.created_at.desc()).limit(100).all()
+    unread = [n for n in notes if not n.is_read]
+    page = render_template("notifications.html", notes=notes, unread_ids={n.id for n in unread})
+    for n in unread:
+        n.is_read = True
+    db.session.commit()
+    return page
+
+
+@bp.route("/report", methods=["POST"])
+@login_required
+def report():
+    target_type = request.form.get("target_type")
+    target_id = request.form.get("target_id", type=int)
+    reason = clean(request.form.get("reason"), 1000)
+    if target_type not in ("post", "comment", "user") or not target_id:
+        abort(400)
+    db.session.add(Report(reporter_id=current_user.id, target_type=target_type,
+                          target_id=target_id, reason=reason or "No reason given"))
+    db.session.commit()
+    flash("Thank you. An admin will take a look.", "success")
+    return back()

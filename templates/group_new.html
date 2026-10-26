@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Start a group · SanghaCircle{% endblock %}
+{% block content %}
+<section class="narrow">
+  <form class="card form" method="post">
+    {{ ui.csrf() }}
+    <h1>Start a group</h1>
+    <label>Name <input name="name" value="{{ form.get('name', '') }}" maxlength="120" required placeholder="e.g. Forest Sangha UK"></label>
+    <label>Type
+      <select name="kind">
+        <option value="monastery" {{ 'selected' if form.get('kind') == 'monastery' }}>Monastery / Vihara</option>
+        <option value="tradition" {{ 'selected' if form.get('kind') == 'tradition' }}>Tradition</option>
+        <option value="interest" {{ 'selected' if form.get('kind', 'interest') == 'interest' }}>Interest</option>
+      </select>
+    </label>
+    <label>What's it for? <textarea name="description" rows="4" maxlength="3000">{{ form.get('description', '') }}</textarea></label>
+    {% if current_user.is_monastic %}
+    <label class="check"><input type="checkbox" name="monastics_only" value="1" {{ 'checked' if form.get('monastics_only') }}> Monastics only. Only monks, nuns and novices can join or read it.</label>
+    {% endif %}
+    <button class="btn">Create group</button>
+  </form>
+</section>
+{% endblock %}

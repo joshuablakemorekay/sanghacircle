@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Admin · SanghaCircle{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Admin</h1>
+
+  <div class="card">
+    <h3>Waiting for approval ({{ pending|length }})</h3>
+    {% for u in pending %}
+    <div class="row-between">
+      <span><strong>{{ u.display_name }}</strong> · {{ u.role_label }}<br>
+        <small class="muted">{{ u.email }}{% if u.monastery %} · {{ u.monastery }}{% endif %} · asked {{ u.created_at|time_ago }}</small></span>
+      <span>
+        <form method="post" action="{{ url_for('admin.user_action', user_id=u.id, action='approve') }}" class="inline">{{ ui.csrf() }}<button class="btn small">Approve</button></form>
+        <form method="post" action="{{ url_for('admin.user_action', user_id=u.id, action='reject') }}" class="inline">{{ ui.csrf() }}<button class="btn small ghost">Reject</button></form>
+      </span>
+    </div>
+    {% else %}<p class="muted">No one is waiting.</p>{% endfor %}
+  </div>
+
+  <div class="card">
+    <h3>Invite codes</h3>
+    <p class="small muted">Anyone with a code joins straight away, without waiting for approval. Give one to a monastery to share with its community.</p>
+    <form method="post" action="{{ url_for('admin.create_invite') }}" class="row-between">
+      {{ ui.csrf() }}
+      <input name="note" placeholder="Who is it for? e.g. our vihara lay community" maxlength="160" class="grow">
+      <input type="number" name="uses" value="10" min="1" max="500" aria-label="How many people can use it" style="width:6rem">
+      <button class="btn small">Make a code</button>
+    </form>
+    {% for i in invites %}
+    <p><code>{{ i.code }}</code> · {{ i.uses_left }} use{{ 's' if i.uses_left != 1 }} left{% if i.note %} · {{ i.note }}{% endif %}</p>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h3>Reports ({{ reports|length }})</h3>
+    {% for r in reports %}
+    <div class="report">
+      <p><strong>{{ r.target_type|capitalize }}</strong> reported by {{ r.reporter.display_name }} · {{ r.created_at|time_ago }}</p>
+      <p>"{{ r.reason }}"</p>
+      {% if r.target is none %}<p class="muted">Already deleted.</p>
+      {% elif r.target_type == 'user' %}<p>{{ ui.person_chip(r.target) }}</p>
+      {% else %}<blockquote>{{ r.target.body|truncate(300) }}</blockquote>{% endif %}
+      {% if r.target_type in ('post', 'comment') and r.target %}
+      <form method="post" action="{{ url_for('admin.report_action', report_id=r.id, action='remove') }}" class="inline">{{ ui.csrf() }}<button class="btn small danger">Remove it</button></form>
+      {% endif %}
+      <form method="post" action="{{ url_for('admin.report_action', report_id=r.id, action='dismiss') }}" class="inline">{{ ui.csrf() }}<button class="btn small ghost">Dismiss</button></form>
+    </div>
+    {% else %}<p class="muted">No open reports.</p>{% endfor %}
+  </div>
+
+  {% if suspended %}
+  <div class="card">
+    <h3>Suspended</h3>
+    {% for u in suspended %}
+    <div class="row-between">{{ ui.person_chip(u) }}
+      <form method="post" action="{{ url_for('admin.user_action', user_id=u.id, action='approve') }}" class="inline">{{ ui.csrf() }}<button class="btn small ghost">Restore</button></form>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

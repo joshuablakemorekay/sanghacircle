@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Search · SanghaCircle{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Search</h1>
+  <form method="get" class="card row-between">
+    <input type="search" name="q" value="{{ q }}" placeholder="A name, monastery, tradition or place" class="grow" aria-label="Search">
+    <button class="btn">Search</button>
+  </form>
+  {% if q %}
+  <div class="card">
+    <h3>People</h3>
+    {% for person in people %}<div class="row-between">{{ ui.person_chip(person) }}</div>
+    {% else %}<p class="muted">No people match "{{ q }}".</p>{% endfor %}
+  </div>
+  <div class="card">
+    <h3>Groups</h3>
+    {% for g in groups %}
+    <p><a href="{{ url_for('groups.view', slug=g.slug) }}"><strong>{{ g.name }}</strong></a> <span class="tag quiet">{{ g.kind_label }}</span></p>
+    {% else %}<p class="muted">No groups match "{{ q }}".</p>{% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

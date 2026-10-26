@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Groups · SanghaCircle{% endblock %}
+{% block content %}
+<section class="narrow">
+  <div class="row-between"><h1>Groups</h1><a class="btn" href="{{ url_for('groups.new') }}">Start a group</a></div>
+  <p class="muted">A group for each monastery, tradition or shared interest. Groups marked 🔒 are for monks, nuns and novices only.</p>
+
+  {% macro group_card(g) %}
+  <a class="card group-card" href="{{ url_for('groups.view', slug=g.slug) }}">
+    <span class="group-icon kind-{{ g.kind }}">{{ g.name[0]|upper }}</span>
+    <span>
+      <strong>{{ g.name }}</strong>{% if g.monastics_only %} 🔒{% endif %}<br>
+      <small class="muted">{{ g.kind_label }} · {{ g.members|length }} member{{ 's' if g.members|length != 1 }}</small>
+      {% if g.description %}<br><small>{{ g.description|truncate(120) }}</small>{% endif %}
+    </span>
+  </a>
+  {% endmacro %}
+
+  {% if mine %}<h2>Your groups</h2>{% for g in mine %}{{ group_card(g) }}{% endfor %}{% endif %}
+  <h2>{{ 'More groups' if mine else 'All groups' }}</h2>
+  {% for g in others %}{{ group_card(g) }}{% else %}<p class="muted">No other groups yet. Why not start one for your monastery?</p>{% endfor %}
+</section>
+{% endblock %}

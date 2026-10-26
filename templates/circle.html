@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Your circle · SanghaCircle{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Your circle</h1>
+  <p class="muted">Your circle is the people you're connected with. You see their posts in your feed, and you can message each other.</p>
+
+  {% if incoming %}
+  <div class="card">
+    <h3>Requests for you</h3>
+    {% for c in incoming %}
+    <div class="row-between">
+      {{ ui.person_chip(c.requester) }}
+      <span>
+        <form method="post" action="{{ url_for('main.connect', user_id=c.requester_id) }}" class="inline">{{ ui.csrf() }}<button class="btn small">Accept</button></form>
+        <form method="post" action="{{ url_for('main.disconnect', user_id=c.requester_id) }}" class="inline">{{ ui.csrf() }}<button class="btn small ghost">Decline</button></form>
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <h3>In your circle ({{ friends|length }})</h3>
+    {% for person in friends %}
+    <div class="row-between">
+      {{ ui.person_chip(person) }}
+      <a class="btn small ghost" href="{{ url_for('messages.thread', user_id=person.id) }}">Message</a>
+    </div>
+    {% else %}
+    <p class="muted">No one yet. Have a look at the suggestions below.</p>
+    {% endfor %}
+  </div>
+
+  {% if outgoing %}
+  <div class="card">
+    <h3>Waiting for a reply</h3>
+    {% for c in outgoing %}
+    <div class="row-between">
+      {{ ui.person_chip(c.addressee) }}
+      <form method="post" action="{{ url_for('main.disconnect', user_id=c.addressee_id) }}" class="inline">{{ ui.csrf() }}<button class="btn small ghost">Cancel</button></form>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <h3>People you may know</h3>
+    {% for person in suggestions %}
+    <div class="row-between">
+      {{ ui.person_chip(person) }}
+      <form method="post" action="{{ url_for('main.connect', user_id=person.id) }}" class="inline">{{ ui.csrf() }}<button class="btn small">Add to circle</button></form>
+    </div>
+    {% else %}
+    <p class="muted">No suggestions right now.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
