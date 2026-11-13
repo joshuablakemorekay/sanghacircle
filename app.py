@@ -3,7 +3,7 @@
 Run locally with:  .\\.venv\\Scripts\\python.exe app.py
 """
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from flask import Flask, flash, redirect, render_template, session, url_for
 from flask_login import LoginManager, current_user, logout_user
@@ -120,6 +120,17 @@ def create_app(test_config=None):
         SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True, "pool_recycle": 280},
         MAX_CONTENT_LENGTH=1024 * 1024,
     )
+    if os.environ.get("RENDER"):  # Render sets this on the live site
+        # Login cookies only travel over encrypted (https) connections, aren't
+        # sent along when another site links here with a form, and "remember me"
+        # lasts 30 days rather than Flask-Login's default of a year.
+        app.config.update(
+            SESSION_COOKIE_SECURE=True,
+            SESSION_COOKIE_SAMESITE="Lax",
+            REMEMBER_COOKIE_SECURE=True,
+            REMEMBER_COOKIE_SAMESITE="Lax",
+            REMEMBER_COOKIE_DURATION=timedelta(days=30),
+        )
     if test_config:
         app.config.update(test_config)
     os.makedirs(app.instance_path, exist_ok=True)

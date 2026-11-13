@@ -21,6 +21,16 @@ def switch_to(client, user):
     login(client, user)
 
 
+# ---------- Cookies ----------
+
+def test_live_site_uses_secure_cookies(monkeypatch):
+    from app import create_app
+    monkeypatch.setenv("RENDER", "true")
+    live = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:"})
+    assert live.config["SESSION_COOKIE_SECURE"] and live.config["REMEMBER_COOKIE_SECURE"]
+    assert live.config["REMEMBER_COOKIE_DURATION"].days == 30
+
+
 # ---------- Terms of use ----------
 
 def test_terms_page_is_public_and_linked_from_sign_up(client):
