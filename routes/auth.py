@@ -40,7 +40,7 @@ def register():
         elif User.query.filter_by(email=email).first():
             error = "That email already has an account. Try logging in."
         elif not form.get("consent"):
-            error = "Please tick the box to confirm you're 18 or over and agree to the privacy policy."
+            error = "Please tick the box to confirm you're 18 or over and agree to the terms and privacy policy."
 
         monastery = find_monastery(form.get("monastery"))
         if not error and form.get("monastery", "").strip() and not monastery:

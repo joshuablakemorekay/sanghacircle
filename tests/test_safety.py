@@ -21,6 +21,14 @@ def switch_to(client, user):
     login(client, user)
 
 
+# ---------- Terms of use ----------
+
+def test_terms_page_is_public_and_linked_from_sign_up(client):
+    response = client.get("/terms")
+    assert response.status_code == 200 and b"Reports and complaints" in response.data
+    assert b"/terms" in client.get("/register").data
+
+
 # ---------- Email alerts ----------
 
 def test_join_request_emails_the_admins(client, outbox):
