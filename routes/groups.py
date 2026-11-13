@@ -4,8 +4,10 @@ import re
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from models import (GROUP_KINDS, Event, Group, GroupMember, Post, User, db, find_monastery, now, notify,
+from models import (GROUP_KINDS, Event, Group, GroupMember, Post, User, db, find_monastery, hidden_ids,
+                    now, notify,
                     with_post_details)
+import accounts
 from routes import clean
 
 bp = Blueprint("groups", __name__, url_prefix="/groups")
@@ -58,6 +60,8 @@ def new():
             for admin in User.query.filter_by(is_admin=True, status="active"):
                 notify(admin.id, current_user, f"{current_user.display_name} asked to add the monastery {name}.",
                        url_for("admin.index"))
+            accounts.alert_admins("A new monastery is waiting for approval", (
+                f"{current_user.display_name} asked to add the monastery {name}."))
             flash("Thank you. An admin will check the monastery, then it will appear for everyone.", "success")
         db.session.commit()
         return redirect(url_for("groups.view", slug=group.slug))
@@ -73,7 +77,8 @@ def view(slug):
     can_see = group.content_visible_to(current_user)
     posts, events = [], []
     if can_see:
-        posts = with_post_details(Post.query.filter_by(group_id=group.id)) \
+        posts = with_post_details(Post.query.filter_by(group_id=group.id)
+                                  .filter(Post.author_id.notin_(hidden_ids(current_user.id) or {0}))) \
             .order_by(Post.created_at.desc()).limit(50).all()
         events = Event.query.filter(Event.group_id == group.id,
                                     (Event.starts_at.is_(None)) | (Event.starts_at >= now())) \

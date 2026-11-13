@@ -3,11 +3,12 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 from flask_login import current_user, login_required, logout_user
 from sqlalchemy import and_, or_
 
-from models import (REACTIONS, ROLES, Comment, Connection, Group, GroupMember, Notification, Post,
-                    Reaction, Report, User, can_view_post, connected_ids, connection_between, db,
+import accounts
+from models import (REACTIONS, ROLES, Block, Comment, Connection, Group, GroupMember, Notification, Post,
+                    Reaction, Report, User, can_view_post, connected_ids, connection_between, db, hidden_ids,
                     approved_monasteries, find_monastery, notify, set_home_monastery,
                     erase_user, valid_tradition, with_post_details)
-from routes import clean
+from routes import clean, limiter
 
 bp = Blueprint("main", __name__)
 
@@ -38,6 +39,7 @@ def feed():
             and_(Post.group_id.is_(None), Post.author_id.in_(people)),
             Post.group_id.in_(current_user.group_ids() or {0}),
         ))
+    query = query.filter(Post.author_id.notin_(hidden_ids(current_user.id) or {0}))
     posts = with_post_details(query).order_by(Post.created_at.desc()).limit(50).all()
     return render_template("feed.html", posts=posts, tab=tab, suggestions=suggestions(4))
 
@@ -146,12 +148,19 @@ def profile(user_id):
     person = db.get_or_404(User, user_id)
     if person.status != "active" and not current_user.is_admin:
         abort(404)
+    i_blocked = Block.query.filter_by(blocker_id=current_user.id, blocked_id=person.id).first() is not None
+    if i_blocked:
+        # Just enough to recognise them and unblock.
+        return render_template("profile.html", person=person, posts=[], link=None,
+                               circle_size=0, i_blocked=True)
+    if person.id in hidden_ids(current_user.id) and not current_user.is_admin:
+        abort(404)  # they blocked you: the page looks the same as a missing one
     posts = [p for p in with_post_details(Post.query.filter_by(author_id=person.id))
              .order_by(Post.created_at.desc()).limit(50) if can_view_post(current_user, p)]
     link = connection_between(current_user.id, person.id)
     circle_size = len(connected_ids(person.id))
     return render_template("profile.html", person=person, posts=posts, link=link,
-                           circle_size=circle_size)
+                           circle_size=circle_size, i_blocked=False)
 
 
 @bp.route("/profile/edit", methods=["GET", "POST"])
@@ -175,7 +184,8 @@ def edit_profile():
         db.session.commit()
         flash("Profile saved.", "success")
         return redirect(url_for("main.profile", user_id=current_user.id))
-    return render_template("edit_profile.html", monasteries=approved_monasteries())
+    blocked = [b.blocked for b in Block.query.filter_by(blocker_id=current_user.id)]
+    return render_template("edit_profile.html", monasteries=approved_monasteries(), blocked=blocked)
 
 
 @bp.route("/account/delete", methods=["POST"])
@@ -208,7 +218,7 @@ def suggestions(limit=8):
     pending = {c.addressee_id if c.requester_id == current_user.id else c.requester_id
                for c in Connection.query.filter(or_(Connection.requester_id == current_user.id,
                                                     Connection.addressee_id == current_user.id))}
-    exclude = mine | pending
+    exclude = mine | pending | hidden_ids(current_user.id)
 
     shared = set()
     if current_user.group_ids():
@@ -244,6 +254,8 @@ def connect(user_id):
     person = db.get_or_404(User, user_id)
     if person.id == current_user.id or person.status != "active":
         abort(400)
+    if person.id in hidden_ids(current_user.id):
+        abort(404)
     link = connection_between(current_user.id, person.id)
     if link is None:
         db.session.add(Connection(requester_id=current_user.id, addressee_id=person.id))
@@ -268,6 +280,33 @@ def disconnect(user_id):
     return back("main.circle")
 
 
+@bp.route("/block/<int:user_id>", methods=["POST"])
+@login_required
+def block(user_id):
+    person = db.get_or_404(User, user_id)
+    if person.id == current_user.id:
+        abort(400)
+    if not Block.query.filter_by(blocker_id=current_user.id, blocked_id=person.id).first():
+        db.session.add(Block(blocker_id=current_user.id, blocked_id=person.id))
+        # Leaving each other's circle also ends messaging, which needs a connection.
+        link = connection_between(current_user.id, person.id)
+        if link:
+            db.session.delete(link)
+        db.session.commit()
+    flash(f"You've blocked {person.display_name}. They won't be told, and you won't see each other "
+          "on SanghaCircle.", "success")
+    return redirect(url_for("main.profile", user_id=person.id))
+
+
+@bp.route("/unblock/<int:user_id>", methods=["POST"])
+@login_required
+def unblock(user_id):
+    Block.query.filter_by(blocker_id=current_user.id, blocked_id=user_id).delete()
+    db.session.commit()
+    flash("Unblocked. Add them to your circle again if you'd like to message each other.", "success")
+    return back("main.edit_profile")
+
+
 # ---------- Search, notifications, reports ----------
 
 @bp.route("/search")
@@ -278,7 +317,8 @@ def search():
     if q:
         like = f"%{q}%"
         monastery_ids = db.session.query(Group.id).filter(Group.kind == "monastery", Group.name.ilike(like))
-        people = User.query.filter(User.status == "active", or_(
+        people = User.query.filter(User.status == "active",
+                                   User.id.notin_(hidden_ids(current_user.id) or {0}), or_(
             User.display_name.ilike(like), User.monastery_id.in_(monastery_ids),
             User.tradition.ilike(like), User.location.ilike(like))).limit(30).all()
         groups = [g for g in Group.query.filter(or_(Group.name.ilike(like), Group.description.ilike(like)))
@@ -301,6 +341,8 @@ def notifications():
 
 @bp.route("/report", methods=["POST"])
 @login_required
+# Each report emails the admins, so this stops one person flooding their inbox.
+@limiter.limit("10 per hour")
 def report():
     target_type = request.form.get("target_type")
     target_id = request.form.get("target_id", type=int)
@@ -310,5 +352,8 @@ def report():
     db.session.add(Report(reporter_id=current_user.id, target_type=target_type,
                           target_id=target_id, reason=reason or "No reason given"))
     db.session.commit()
+    accounts.alert_admins("New report on SanghaCircle", (
+        f"{current_user.display_name} reported a {target_type}.\n\n"
+        f"Their reason: {reason or 'No reason given'}"))
     flash("Thank you. An admin will take a look.", "success")
     return back()

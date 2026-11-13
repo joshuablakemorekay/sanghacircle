@@ -81,7 +81,10 @@ def register():
             login_user(user)
             flash("Welcome to SanghaCircle.", "success")
             return redirect(url_for("main.edit_profile"))
-        flash("Thank you. An admin will look at your request soon, then you can log in.", "success")
+        accounts.alert_admins("Someone has asked to join SanghaCircle", (
+            f"{user.display_name} ({user.role_label}) has asked to join and is waiting for approval."))
+        flash("Thank you. An admin will look at your request soon. We'll email you when you can log in.",
+              "success")
         return redirect(url_for("auth.login"))
 
     return render_template("register.html", form=form, monasteries=approved_monasteries())

@@ -12,7 +12,7 @@ from flask_wtf.csrf import CSRFProtect
 from sqlalchemy import inspect, text
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from models import REACTIONS, ROLES, TRADITIONS, Message, Notification, User, db, now
+from models import REACTIONS, ROLES, TRADITIONS, Message, Notification, User, db, hidden_ids, now
 from routes import limiter
 
 csrf = CSRFProtect()
@@ -169,6 +169,8 @@ def create_app(test_config=None):
             "ROLES": ROLES,
             "REACTIONS": REACTIONS,
             "TRADITIONS": TRADITIONS,
+            # People blocked either way, so post cards can leave out their comments.
+            "hidden": hidden_ids(current_user.id),
             "unread_messages": unread_messages,
             "unread_notes": unread_notes,
             "current_year": datetime.now().year,

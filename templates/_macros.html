@@ -83,10 +83,12 @@
     {% endfor %}
   </div>
 
-  {% set shown = post.comments if full else post.comments[-3:] %}
+  {# Comments from anyone blocked (either way) are left out. #}
+  {% set comments = post.comments|rejectattr('author_id', 'in', hidden or ())|list %}
+  {% set shown = comments if full else comments[-3:] %}
   <div class="comments">
-    {% if not full and post.comments|length > 3 %}
-      <a class="muted small" href="{{ url_for('main.view_post', post_id=post.id) }}">See all {{ post.comments|length }} comments</a>
+    {% if not full and comments|length > 3 %}
+      <a class="muted small" href="{{ url_for('main.view_post', post_id=post.id) }}">See all {{ comments|length }} comments</a>
     {% endif %}
     {% for c in shown %}
     <div class="comment">

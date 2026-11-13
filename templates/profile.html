@@ -3,6 +3,19 @@
 {% block title %}{{ person.display_name }} · SanghaCircle{% endblock %}
 {% block content %}
 <section class="narrow">
+  {% if i_blocked %}
+  <div class="card">
+    <h1>{{ person.display_name }}</h1>
+    <p>You've blocked {{ person.display_name }}. You won't see each other's posts, comments or profiles,
+      and you can't message each other. They haven't been told.</p>
+    <form method="post" action="{{ url_for('main.unblock', user_id=person.id) }}" class="inline">
+      {{ ui.csrf() }}<input type="hidden" name="next" value="{{ url_for('main.profile', user_id=person.id) }}">
+      <button class="btn ghost">Unblock</button>
+    </form>
+  </div>
+</section>
+{% else %}
+<section class="narrow">
   <div class="card profile-head">
     <div class="cover role-{{ person.role }}"></div>
     <div class="profile-id">
@@ -62,6 +75,14 @@
     {% endif %}
     {% if person.id != current_user.id %}
     <details class="post-tools"><summary class="muted small">Report this person</summary>{{ ui.report_form('user', person.id) }}</details>
+    <details class="post-tools"><summary class="muted small">Block this person</summary>
+      <form method="post" action="{{ url_for('main.block', user_id=person.id) }}" class="report-form">
+        {{ ui.csrf() }}
+        <p class="small">You won't see each other's posts, comments or profiles, and you'll leave each other's circle,
+          so neither of you can send messages. They won't be told. You can unblock them later from your Edit profile page.</p>
+        <button class="btn small ghost danger">Block {{ person.display_name }}</button>
+      </form>
+    </details>
     {% endif %}
   </div>
 
@@ -73,4 +94,5 @@
     <p class="muted">No posts to show yet.</p>
   {% endfor %}
 </section>
+{% endif %}
 {% endblock %}

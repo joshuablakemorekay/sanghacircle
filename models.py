@@ -163,6 +163,33 @@ def connection_between(a_id, b_id):
     ).first()
 
 
+class Block(db.Model):
+    """One member blocking another. It works both ways: neither sees the other's
+    posts, comments or profile, and they can't connect, message or notify each other.
+    The blocked person isn't told."""
+    id = db.Column(db.Integer, primary_key=True)
+    blocker_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    blocked_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    created_at = db.Column(db.DateTime, default=now)
+
+    blocked = db.relationship("User", foreign_keys=[blocked_id])
+
+    __table_args__ = (db.UniqueConstraint("blocker_id", "blocked_id"),)
+
+
+def hidden_ids(user_id):
+    """Everyone this member has blocked, plus everyone who has blocked them."""
+    rows = Block.query.filter(or_(Block.blocker_id == user_id, Block.blocked_id == user_id)).all()
+    return {r.blocked_id if r.blocker_id == user_id else r.blocker_id for r in rows}
+
+
+def blocked_between(a_id, b_id):
+    return Block.query.filter(or_(
+        (Block.blocker_id == a_id) & (Block.blocked_id == b_id),
+        (Block.blocker_id == b_id) & (Block.blocked_id == a_id),
+    )).first() is not None
+
+
 def connected_ids(user_id):
     """IDs of everyone in this user's circle."""
     rows = Connection.query.filter(
@@ -279,6 +306,8 @@ def with_post_details(query):
 
 
 def can_view_post(user, post):
+    if post.author_id != user.id and blocked_between(user.id, post.author_id):
+        return False
     if post.group_id:
         return post.group.content_visible_to(user)
     if post.visibility == "everyone" or post.author_id == user.id:
@@ -371,8 +400,9 @@ class Notification(db.Model):
 
 
 def notify(user_id, actor, text, link):
-    """Queue a notification. Nobody is notified about their own actions."""
-    if actor and user_id == actor.id:
+    """Queue a notification. Nobody is notified about their own actions, or by
+    someone they've blocked (or who has blocked them)."""
+    if actor and (user_id == actor.id or blocked_between(user_id, actor.id)):
         return
     db.session.add(Notification(user_id=user_id, actor_id=actor.id if actor else None,
                                 text=text, link=link))
@@ -387,6 +417,7 @@ def erase_user(user):
                           (Message, "sender_id"), (Message, "recipient_id"),
                           (Notification, "user_id"), (Notification, "actor_id"),
                           (Connection, "requester_id"), (Connection, "addressee_id"),
+                          (Block, "blocker_id"), (Block, "blocked_id"),
                           (GroupMember, "user_id"), (Report, "reporter_id")):
         model.query.filter(getattr(model, column) == uid).delete(synchronize_session=False)
     for event in Event.query.filter_by(created_by=uid).all():

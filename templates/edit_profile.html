@@ -25,6 +25,20 @@
     <button class="btn">Save</button>
   </form>
 
+  {% if blocked %}
+  <details class="card">
+    <summary><strong>Blocked people ({{ blocked|length }})</strong></summary>
+    {% for person in blocked %}
+    <div>{{ person.display_name }}
+      <form method="post" action="{{ url_for('main.unblock', user_id=person.id) }}" class="inline">
+        {{ ui.csrf() }}<input type="hidden" name="next" value="{{ url_for('main.edit_profile') }}">
+        <button class="btn small ghost">Unblock</button>
+      </form>
+    </div>
+    {% endfor %}
+  </details>
+  {% endif %}
+
   <details class="card">
     <summary class="danger"><strong>Delete my account</strong></summary>
     <form class="form" method="post" action="{{ url_for('main.delete_account') }}">

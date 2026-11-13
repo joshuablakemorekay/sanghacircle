@@ -4,6 +4,7 @@ import secrets
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
+import accounts
 from models import (Comment, Event, Group, InviteCode, Post, Report, User, db, erase_user, notify,
                     set_home_monastery)
 from routes import admin_required, clean
@@ -37,6 +38,8 @@ def user_action(user_id, action):
     if user.id == current_user.id:
         flash("You can't change your own account here.", "error")
     elif action == "approve":
+        if user.status == "pending":
+            accounts.send_approved_email(user)
         user.status = "active"
         set_home_monastery(user, user.monastery)  # now they're in, join the monastery they chose
         notify(user.id, current_user, "Welcome! Your account has been approved.",

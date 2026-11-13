@@ -9,7 +9,7 @@ A social network for the Sangha (monks, nuns, lay Buddhists and friends), built 
 - **Profiles and a feed.** Members share posts with everyone or just their circle. Instead of likes, people react with 🙏 Sādhu, 💛 Mettā or 🪷 Anumodanā, and can comment.
 - **Circles and messages.** Like Facebook friends: you send a request, they accept, and then you can message each other privately. Strangers can't cold-message anyone.
 - **Monastery groups and events.** Every monastery has its own group. Members pick their home monastery from an approved list, and groups can be "monastics only". Retreats, Kathina and dana needs go on a shared events board with Going/Interested.
-- **A safe community.** People join with an invite code or wait for an admin to approve them. Members can report posts and people, and admins can remove content and suspend accounts.
+- **A safe community.** People join with an invite code or wait for an admin to approve them. Members can report posts and people, or block someone so the two never see each other. Admins are emailed about every join request and report, and can remove content and suspend accounts. Forgotten passwords are reset by a one-use emailed link.
 - **Privacy first.** Joining shows someone is a Buddhist, which UK law treats as sensitive data. So sign-up asks for explicit consent, a plain-English privacy policy explains everything, and members can delete their own account at any time.
 
 ## Built With
@@ -40,13 +40,14 @@ The demo accounts all use the password `password123` (for example `anando@exampl
 
 ## Testing
 
-There are 31 automated tests: `.\.venv\Scripts\python.exe -m pytest`
+There are 56 automated tests: `.\.venv\Scripts\python.exe -m pytest`
 
 They cover:
 - joining rules: invite codes, approval, and only the right email claiming admin
 - privacy: consent at sign-up, circle-only posts, monastics-only groups, messages limited to your circle, and account erasure
 - profiles: only listed traditions and approved monasteries are accepted
-- security: login attempts are limited
+- security: login attempts are limited, and password reset links expire, work once and sign out other devices
+- safety: blocking hides people both ways, and admins and new members get the right emails
 - the database: migrations build the same tables as the models, and an older database is adopted with its data kept
 - performance: a feed of 20 posts must stay under 20 database queries
 

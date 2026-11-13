@@ -7,7 +7,7 @@ from flask import Blueprint, abort, jsonify, redirect, render_template, request,
 from flask_login import current_user, login_required
 from sqlalchemy import or_
 
-from models import Message, User, connected_ids, db, now
+from models import Message, User, connected_ids, db, hidden_ids, now
 from routes import clean
 
 bp = Blueprint("messages", __name__, url_prefix="/messages")
@@ -21,8 +21,11 @@ def inbox():
         .order_by(Message.created_at.desc()).limit(500).all()
     # Keep only the newest message with each person.
     threads = {}
+    hidden = hidden_ids(current_user.id)
     for m in recent:
         partner = m.recipient if m.sender_id == current_user.id else m.sender
+        if partner.id in hidden:
+            continue
         if partner.id not in threads:
             threads[partner.id] = {"partner": partner, "last": m, "unread": 0}
         if m.recipient_id == current_user.id and m.read_at is None:
@@ -52,6 +55,8 @@ def thread(user_id):
     in_circle = partner.id in connected_ids(current_user.id)
     if partner.id == current_user.id:
         abort(400)
+    if partner.id in hidden_ids(current_user.id):
+        abort(404)
 
     if request.method == "POST":
         if not in_circle:
@@ -73,6 +78,8 @@ def thread(user_id):
 @login_required
 def since(user_id, last_id):
     """New messages for the open chat window, fetched every few seconds."""
+    if user_id in hidden_ids(current_user.id):
+        return jsonify([])
     new = thread_query(user_id).filter(Message.id > last_id).all()
     if new:
         mark_read(user_id)

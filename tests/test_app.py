@@ -337,7 +337,7 @@ def test_database_from_before_migrations_is_adopted_not_rebuilt(tmp_path):
         assert "consented_at" in user_columns and "monastery" not in user_columns
         assert User.query.one().display_name == "Old Member"  # data survived
         version = db.session.execute(text("SELECT version_num FROM alembic_version")).scalar()
-        assert version == "c4d8e1f2a903"  # the newest migration
+        assert version == "d5e9f3a4b015"  # the newest migration
         db.engine.dispose()
 
 

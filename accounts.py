@@ -110,6 +110,30 @@ def send_reset_email(user, link):
     ))
 
 
+def alert_admins(subject, text):
+    """Email every active admin, so join requests and reports don't sit unseen
+    on the admin page. The email says what happened and links to that page."""
+    from models import User  # imported here: models doesn't need this module at startup
+    link = public_base_url() + "/admin/"
+    for admin in User.query.filter_by(is_admin=True, status="active"):
+        send_in_background(admin.email, subject, (
+            f"{text}\n\n"
+            f"Take a look on the admin page: {link}\n\n"
+            "SanghaCircle"
+        ))
+
+
+def send_approved_email(user):
+    """Tell someone who asked to join that they're in. Without this they'd have
+    to keep trying to log in to find out."""
+    send_in_background(user.email, "Welcome to SanghaCircle", (
+        f"Hello {user.display_name},\n\n"
+        "Your request to join SanghaCircle has been approved. You can log in now:\n\n"
+        f"{public_base_url()}/login\n\n"
+        "SanghaCircle"
+    ))
+
+
 def send_changed_email(user, forgot_link):
     """Tell the owner their password changed, so a change they didn't make gets noticed."""
     send_in_background(user.email, "Your SanghaCircle password was changed", (
