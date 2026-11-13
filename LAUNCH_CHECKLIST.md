@@ -15,7 +15,8 @@ Everything that must be done before SanghaCircle is promoted to the public.
 
 - [ ] Change `ADMIN_EMAIL` on Render to joshuablakemorekay@gmail.com, then sign up with it to claim admin.
 - [ ] Confirm the name "Wat Mahathat UK" in `starter_monasteries.py`.
-- [ ] Add password reset by email, so members who forget their password aren't locked out.
+- [x] Add password reset by email, so members who forget their password aren't locked out.
+  - Live since 13 November 2026. A real reset email reached joshua@smoald.com and its link opened the reset form.
 
 ## Going public
 
