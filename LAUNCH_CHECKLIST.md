@@ -16,7 +16,17 @@ Everything that must be done before SanghaCircle is promoted to the public.
 - [ ] **Read and sign off** the Online Safety Act assessments in `docs/online-safety/`:
   - [ ] `illegal-content-risk-assessment.md`
   - [ ] `children-access-assessment.md`
-- [ ] Draft and sign off a data protection risk check (DPIA) and a record of the data held. These are needed because members' religion is "special category" data.
+- [ ] **Read and sign off** the data protection documents in `docs/data-protection/`. They're needed because members' religion is "special category" data:
+  - [ ] `dpia.md` (tick each measure in Step 6)
+  - [ ] `record-of-processing.md`
+
+## Temple pilot
+
+- [ ] Ask the abbot to bless the trial at the temple.
+- [ ] Test every feature on my phone with a test account, then delete it.
+- [ ] Create the trial invite code on the admin page and add it to `docs/pilot/how-to-join.md`.
+- [ ] Start a "SanghaCircle feedback" group.
+- Everything is collected in `SMOALD\sanghacircle\SanghaCircle Pilot Launch Pack.pdf` (OneDrive).
 
 ## Site setup
 
