@@ -11,6 +11,13 @@ Everything that must be done before SanghaCircle is promoted to the public.
   - The fee covers me as a sole trader, so one payment covers SanghaCircle, ThaiBridge AI and SMOALD.
   - Afterwards, check that "Joshua Kay" shows up at https://ico.org.uk/ESDWebPages/Search.
 
+- [ ] **Ask my Senior Advisor about the ICO fee** using `SMOALD\To Do\ICO Fee - Note for my Senior Advisor.txt`, then pay or record why not.
+- [x] Terms of use and community guidelines live at `/terms`, agreed to at sign-up.
+- [ ] **Read and sign off** the Online Safety Act assessments in `docs/online-safety/`:
+  - [ ] `illegal-content-risk-assessment.md`
+  - [ ] `children-access-assessment.md`
+- [ ] Draft and sign off a data protection risk check (DPIA) and a record of the data held. These are needed because members' religion is "special category" data.
+
 ## Site setup
 
 - [ ] Change `ADMIN_EMAIL` on Render to joshuablakemorekay@gmail.com, then sign up with it to claim admin.
