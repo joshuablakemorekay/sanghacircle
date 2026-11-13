@@ -5,7 +5,7 @@ Run locally with:  .\\.venv\\Scripts\\python.exe app.py
 import os
 from datetime import datetime
 
-from flask import Flask, flash, redirect, render_template, url_for
+from flask import Flask, flash, redirect, render_template, session, url_for
 from flask_login import LoginManager, current_user, logout_user
 from flask_migrate import Migrate, stamp, upgrade
 from flask_wtf.csrf import CSRFProtect
@@ -24,7 +24,28 @@ login_manager.login_message = "Please log in to continue."
 
 @login_manager.user_loader
 def load_user(user_id):
-    return db.session.get(User, int(user_id))
+    """Find the member a login cookie belongs to.
+
+    The cookie holds "<user id>:<session version>". If the version no longer
+    matches, the password has changed since this device logged in, so it is
+    signed out. A bare "<user id>" comes from before versions existed and counts
+    as version 0, so shipping this signed nobody out.
+    """
+    uid, _, version = str(user_id).partition(":")
+    try:
+        user = db.session.get(User, int(uid))
+        version = int(version or 0)
+    except ValueError:
+        return None
+    if user is None or (user.session_version or 0) != version:
+        # Sign this device out properly. Without this, Flask-Login keeps the old
+        # id and the "remember me" cookie, and the dead login comes back on
+        # every page. "clear" tells it to delete that cookie.
+        session.pop("_user_id", None)
+        session.pop("_fresh", None)
+        session["_remember"] = "clear"
+        return None
+    return user
 
 
 def database_url():

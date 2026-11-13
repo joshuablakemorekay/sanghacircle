@@ -97,6 +97,9 @@ class User(UserMixin, db.Model):
     # When they ticked the privacy consent box. The law asks us to be able to
     # show that someone explicitly agreed before we held data about their religion.
     consented_at = db.Column(db.DateTime)
+    # Goes up by one each time the password changes. It is part of the login
+    # cookie, so a new password signs out every other device.
+    session_version = db.Column(db.Integer, nullable=False, default=0, server_default="0")
 
     memberships = db.relationship("GroupMember", back_populates="user", cascade="all, delete-orphan")
     # No database-level foreign key here: user and group already point at each
@@ -106,6 +109,13 @@ class User(UserMixin, db.Model):
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
+        # Here rather than in each route, so nothing that sets a password can
+        # forget to sign the old sessions out.
+        self.session_version = (self.session_version or 0) + 1
+
+    def get_id(self):
+        # What Flask-Login stores in the cookie: "<user id>:<session version>".
+        return f"{self.id}:{self.session_version or 0}"
 
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)

@@ -12,6 +12,7 @@
     <label>Email <input type="email" name="email" required autofocus></label>
     <label>Password <input type="password" name="password" required></label>
     <button class="btn">Log in</button>
+    <p class="small"><a href="{{ url_for('auth.forgot_password') }}">Forgotten your password?</a></p>
     <p class="small">New here? <a href="{{ url_for('auth.register') }}">Join SanghaCircle</a></p>
   </form>
 </section>

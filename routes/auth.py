@@ -1,4 +1,4 @@
-"""Signing up, logging in and logging out.
+"""Signing up, logging in, logging out and resetting a forgotten password.
 
 New members join with an invite code (instant access) or ask to join and
 wait for an admin to approve them. The very first account becomes the admin.
@@ -8,6 +8,7 @@ import os
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
+import accounts
 from models import (ROLES, InviteCode, User, approved_monasteries, db, find_monastery, now,
                     set_home_monastery, valid_tradition)
 from routes import clean, limiter
@@ -111,6 +112,67 @@ def login():
             return redirect(url_for("main.feed"))
 
     return render_template("login.html")
+
+
+@bp.route("/forgot-password", methods=["GET", "POST"])
+# Each request can send an email, so this stops someone flooding a stranger's
+# inbox as well as probing for accounts.
+@limiter.limit("5 per 15 minutes; 20 per hour", methods=["POST"])
+def forgot_password():
+    if current_user.is_authenticated:
+        return redirect(url_for("main.feed"))
+
+    if request.method == "POST":
+        email = clean(request.form.get("email"), 255).lower()
+        if "@" not in email:
+            flash("Please enter the email address you joined with.", "error")
+            return render_template("forgot_password.html"), 400
+
+        user = User.query.filter_by(email=email).first()
+        if user:
+            link = accounts.public_base_url() + url_for(
+                "auth.reset_password", token=accounts.make_reset_token(user))
+            accounts.send_reset_email(user, link)
+
+        # The same reply either way, so this page can't reveal who has an account.
+        flash("If an account uses that email, we've sent it a link to choose a new password. "
+              "Check your inbox and spam folder. The link expires in 30 minutes.", "success")
+        return redirect(url_for("auth.login"))
+
+    return render_template("forgot_password.html")
+
+
+@bp.route("/reset-password/<token>", methods=["GET", "POST"])
+@limiter.limit("10 per 15 minutes", methods=["POST"])
+def reset_password(token):
+    user = accounts.user_from_reset_token(token, lambda uid: db.session.get(User, uid))
+    if user is None:
+        return render_template("reset_password.html", token_valid=False), 400
+
+    if request.method == "POST":
+        password = request.form.get("password", "")
+        if len(password) < 8:
+            flash("Your password needs at least 8 characters.", "error")
+        elif password != request.form.get("confirm_password", ""):
+            flash("The two passwords don't match.", "error")
+        else:
+            user.set_password(password)  # also signs out every other device
+            db.session.commit()
+            accounts.send_changed_email(
+                user, accounts.public_base_url() + url_for("auth.forgot_password"))
+
+            # Owning the inbox proves who you are, so log them straight in,
+            # unless their account is still waiting for approval or suspended.
+            if user.status == "active":
+                login_user(user, remember=True)
+                flash("Your password has been changed. Welcome back.", "success")
+                return redirect(url_for("main.feed"))
+            flash("Your password has been changed. You can log in once an admin has approved "
+                  "your account.", "success")
+            return redirect(url_for("auth.login"))
+        return render_template("reset_password.html", token_valid=True), 400
+
+    return render_template("reset_password.html", token_valid=True)
 
 
 @bp.route("/logout", methods=["POST"])

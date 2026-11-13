@@ -64,6 +64,5 @@ They cover:
 
 ## What's Next
 
-- **Password reset by email.** At the moment, a member who forgets their password is stuck. This is the biggest gap.
 - **Accessibility checks.** Run automated accessibility tests on the main pages, and fix what they find.
 - **More traditions after launch.** Mahayana and Vajrayana can be added back to the traditions list when the community grows beyond Theravada.
