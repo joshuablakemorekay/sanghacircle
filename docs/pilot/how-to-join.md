@@ -17,10 +17,12 @@ This is a **trial**. For the first few weeks it's just our temple, and your feed
    - **Your name**, as people at the temple know you (for example *Bhante Anando* or *Sarah Jones*).
    - **Your email** and a **password** of at least 8 characters.
    - **I am a…**: monk, nun, novice, laywoman, layman, or friend of the Sangha.
-   - **Home monastery**: start typing our temple's name and pick it from the list.
+   - **Home monastery**: start typing our temple's name and pick it from the list. (If you use our temple's invite code, you can leave this blank: the code sets it for you.)
    - **Invite code**: the code above.
 5. Tick the box to confirm you're 18 or over and agree to the terms and privacy policy.
 6. Tap **Join**. You're in.
+
+**Monks, nuns and novices:** your profile shows "not yet confirmed" until the temple's admin confirms you. This only takes a moment, and it stops strangers from pretending to be ordained. Until then you can use everything except monastics-only groups.
 
 ## First things to do
 
@@ -40,6 +42,7 @@ This is a **trial**. For the first few weeks it's just our temple, and your feed
 
 - If a post or person doesn't feel right, open **More** on the post, or **Report this person** on their profile. It goes privately to the site's admin.
 - You can **block** anyone from their profile. You won't see each other any more, and they aren't told.
+- **Want a new password?** Go to *Edit profile* and open *Change my password*.
 - **Forgotten your password?** Tap *Forgotten your password?* on the log-in page and we'll email you a link.
 - You can **delete your account** at any time from *Edit profile*. Everything you've shared is removed.
 

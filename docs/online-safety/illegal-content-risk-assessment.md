@@ -68,7 +68,7 @@ Ofcom groups illegal content into "priority" kinds. Each is rated **negligible**
 | Sexual exploitation of adults | Low | Same trust-based risk as coercive control: someone using spiritual authority to exploit a person |
 | Human trafficking | Negligible | Nothing about the service makes this likely |
 | Unlawful immigration | Negligible | As above |
-| **Fraud and financial offences** | **Low to medium** | The most likely harm. "Fake monk" donation scams are a known problem, and members trust anyone presenting as ordained. Someone could falsely claim to be a monk or to collect for a temple. Admin approval and checking makes this harder, but anyone can choose the "monk" role at sign-up today |
+| **Fraud and financial offences** | **Low to medium** | The most likely harm. "Fake monk" donation scams are a known problem, and members trust anyone presenting as ordained. Someone could falsely claim to be a monk or to collect for a temple. Admin approval and checking makes this harder. Since 30 November 2026, anyone who picks "monk", "nun" or "novice" is shown as "not yet confirmed", and can't join monastics-only groups, until a site admin or their temple's admin confirms them. Nobody can confirm themselves |
 | Proceeds of crime | Negligible | No payments on the site |
 | Drugs and psychoactive substances | Negligible | Buddhist precepts discourage intoxicants; no selling features |
 | Firearms, knives and other weapons | Negligible | No selling features |
@@ -102,7 +102,7 @@ Ofcom groups illegal content into "priority" kinds. Each is rated **negligible**
 | Suspend or remove accounts that post illegal content, including any linked to a proscribed (banned) organisation | Process in place (admin tools) |
 | Invite or approval before joining | Done |
 | Messages only within your circle; blocking | Done |
-| **Check monastic status** before showing someone as a monk or nun | **To do.** Planned before opening to other temples: a temple admin confirms who is ordained |
+| **Check monastic status** before showing someone as a monk or nun | **Done** (30 November 2026). Unconfirmed monastics are labelled "not yet confirmed"; a site admin or the person's temple admin confirms them; changing role needs a fresh check |
 | **Temple admins** so reports and approvals aren't left to one person | **To do.** Planned with the temple-by-temple rollout |
 | Keep a record of reports and what was done about them | Done (reports are kept in the database with their outcome) |
 | Review this assessment yearly and before big changes | To do: next review 13 November 2027 |

@@ -35,6 +35,16 @@ Everything that must be done before SanghaCircle is promoted to the public.
 - [x] Add password reset by email, so members who forget their password aren't locked out.
   - Live since 13 November 2026. A real reset email reached joshua@smoald.com and its link opened the reset form.
 
+## Opening to more temples
+
+- [x] Temple admins: each temple's admins let in their own people and make their own invite codes ("My temple" page). Built 30 November 2026.
+- [x] Temple invite codes: joining with one sets that temple as the person's home.
+- [x] Monk, nun and novice confirmation: shown as "not yet confirmed" until a site admin or their temple admin checks them.
+- [x] "Change my password" on the Edit profile page.
+- [ ] After deploying, confirm any existing monastics on the admin page (everyone starts unconfirmed).
+- [ ] For each new temple: approve its monastery group, appoint its temple admin (from the temple's page, "Make admin"), and give them `docs/pilot/temple-admin-guide.md`.
+- Slow first load: the free Render plan sleeps when idle, so the first visit can take up to a minute. Kept free on purpose (keeping it awake would use up the free hours that Design a Life and Samsara Online need). The join guide warns people.
+
 ## Going public
 
 - [ ] Make the GitHub repo public when the marketing campaign is ready.

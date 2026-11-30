@@ -24,7 +24,7 @@ UK GDPR (Article 30) asks organisations to keep a written record of the personal
 | Running member accounts | Members, and people asking to join | Name, email, hashed password, role, account status, consent time | Contract | None |
 | Profiles and the community (posts, comments, reactions, groups, events, circles) | Members | Profile details (role, tradition, monastery, location, vassa, bio) and content they share | Contract | **Explicit consent** (Art. 9(2)(a)) for religious belief |
 | Private messages | Members | Message text, sender, recipient, time, read status | Contract | Explicit consent, where messages reveal religion or other special category data |
-| Safety and moderation | Members, and people they report | Reports, reasons, outcomes, blocks, suspensions | Legitimate interests (keeping members safe) | Explicit consent covers religion; reports aren't intended to collect other special category data |
+| Safety and moderation | Members, and people they report | Reports, reasons, outcomes, blocks, suspensions, whether a monastic has been confirmed | Legitimate interests (keeping members safe) | Explicit consent covers religion; reports aren't intended to collect other special category data |
 | Account emails | Members and admins | Name, email, email text | Contract | None |
 | Security and running the site | Visitors | IP address, pages requested, times (host's logs); login cookies | Legitimate interests | None |
 
@@ -36,6 +36,7 @@ UK GDPR (Article 30) asks organisations to keep a written record of the personal
 | Neon | Hosts the database (processor) | Frankfurt, EU; company in the US | Neon's data processing agreement |
 | Resend | Sends account emails (processor) | May send from the US | Resend's data processing agreement |
 | Other members | See profiles and posts as the member chooses | n/a | Visibility settings, privacy policy |
+| Temple admins (members trusted by a temple) | See the name and role of people who chose their temple and are waiting to join; confirm monastics; make invite codes. They can't see email addresses or messages | n/a | Only for their own temple; appointed by a site admin or another temple admin; privacy policy section 5 (added 30 November 2026) |
 | Police or authorities | Only if the law requires, or to prevent serious harm | UK | Case by case, recorded |
 
 No data is sold, shared for marketing, or used for advertising.
