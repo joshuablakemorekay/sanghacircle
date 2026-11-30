@@ -23,7 +23,7 @@
       <div>
         <h1>{{ person.display_name }}</h1>
         <p class="muted">
-          <span class="tag">{{ person.role_label }}</span>
+          <span class="tag{{ ' quiet' if person.awaiting_monastic_check }}">{{ person.role_label }}{% if person.is_monastic %} ✓{% endif %}</span>
           {% if person.vassa is not none %}<span class="tag quiet">{{ person.vassa }} vassa</span>{% endif %}
           {% if person.tradition %}{{ person.tradition }}{% endif %}
         </p>
@@ -55,6 +55,12 @@
           <form method="post" action="{{ url_for('main.disconnect', user_id=person.id) }}" class="inline">
             {{ ui.csrf() }}<input type="hidden" name="next" value="{{ request.full_path }}">
             <button class="btn ghost">Remove from circle</button>
+          </form>
+        {% endif %}
+        {% if current_user.is_admin and person.status == 'active' and person.says_monastic %}
+          <form method="post" action="{{ url_for('admin.user_action', user_id=person.id, action='unconfirm' if person.is_monastic else 'confirm') }}" class="inline">
+            {{ ui.csrf() }}<input type="hidden" name="next" value="{{ url_for('main.profile', user_id=person.id) }}">
+            <button class="btn ghost">{{ 'Remove monastic confirmation' if person.is_monastic else 'Confirm as monastic' }}</button>
           </form>
         {% endif %}
         {% if current_user.is_admin and person.status == 'active' %}

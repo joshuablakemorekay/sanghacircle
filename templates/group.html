@@ -11,6 +11,9 @@
     <p class="muted">{{ group.kind_label }} · {{ group.members|length }} member{{ 's' if group.members|length != 1 }}{% if group.monastics_only %} · Monastics only{% endif %}</p>
     {% if group.description %}<p class="bio">{{ group.description }}</p>{% endif %}
     <div class="profile-actions">
+      {% if current_user.can_manage(group) and group.kind == 'monastery' and group.approved %}
+        <a class="btn" href="{{ url_for('groups.manage', slug=group.slug) }}">Look after this temple</a>
+      {% endif %}
       {% if group.is_member(current_user) %}
         <a class="btn ghost" href="{{ url_for('events.new', group_id=group.id) }}">Add an event</a>
         <form method="post" action="{{ url_for('groups.leave', slug=group.slug) }}" class="inline">{{ ui.csrf() }}<button class="btn ghost">Leave group</button></form>
@@ -46,7 +49,7 @@
     <div class="row-between">
       {{ ui.person_chip(m.user) }}
       {% if m.role == 'admin' %}<span class="tag quiet">Admin</span>
-      {% elif group.is_group_admin(current_user) %}
+      {% elif (group.is_group_admin(current_user) or current_user.is_admin) and m.user.status == 'active' %}
       <form method="post" action="{{ url_for('groups.promote', slug=group.slug, user_id=m.user_id) }}" class="inline">{{ ui.csrf() }}<button class="link small">Make admin</button></form>
       {% endif %}
     </div>

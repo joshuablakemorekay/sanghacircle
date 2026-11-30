@@ -22,9 +22,10 @@ def client(app):
     return app.test_client()
 
 
-def make_user(name, role="layman", status="active", admin=False):
+def make_user(name, role="layman", status="active", admin=False, confirmed=True):
+    # Monastics are made already confirmed unless a test says otherwise.
     user = User(email=f"{name.lower().replace(' ', '')}@example.com", display_name=name,
-                role=role, status=status, is_admin=admin)
+                role=role, status=status, is_admin=admin, monastic_confirmed=confirmed)
     user.set_password("password123")
     db.session.add(user)
     db.session.commit()
@@ -326,6 +327,9 @@ def test_database_from_before_migrations_is_adopted_not_rebuilt(tmp_path):
         conn.execute(text('CREATE TABLE "group" (id INTEGER PRIMARY KEY, name VARCHAR(120) NOT NULL, '
                           'slug VARCHAR(140) NOT NULL, description TEXT, kind VARCHAR(20) NOT NULL, '
                           'monastics_only BOOLEAN, created_by INTEGER, created_at DATETIME)'))
+        conn.execute(text('CREATE TABLE invite_code (id INTEGER PRIMARY KEY, code VARCHAR(40) NOT NULL, '
+                          'note VARCHAR(160), uses_left INTEGER NOT NULL, created_by INTEGER, '
+                          'created_at DATETIME)'))
         conn.execute(text("INSERT INTO \"user\" (email, password_hash, display_name, role, status, monastery) "
                           "VALUES ('old@example.com', 'x', 'Old Member', 'monk', 'active', 'Some Wat')"))
     engine.dispose()
@@ -337,7 +341,7 @@ def test_database_from_before_migrations_is_adopted_not_rebuilt(tmp_path):
         assert "consented_at" in user_columns and "monastery" not in user_columns
         assert User.query.one().display_name == "Old Member"  # data survived
         version = db.session.execute(text("SELECT version_num FROM alembic_version")).scalar()
-        assert version == "d5e9f3a4b015"  # the newest migration
+        assert version == "e6fa04b5c126"  # the newest migration
         db.engine.dispose()
 
 

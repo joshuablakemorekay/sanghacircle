@@ -4,9 +4,8 @@ import re
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from models import (GROUP_KINDS, Event, Group, GroupMember, Post, User, db, find_monastery, hidden_ids,
-                    now, notify,
-                    with_post_details)
+from models import (GROUP_KINDS, MONASTIC_ROLES, Event, Group, GroupMember, InviteCode, Post, User,
+                    db, find_monastery, hidden_ids, now, notify, with_post_details)
 import accounts
 from routes import clean
 
@@ -122,9 +121,73 @@ def leave(slug):
 @login_required
 def promote(slug, user_id):
     group = Group.query.filter_by(slug=slug).first_or_404()
-    if not group.is_group_admin(current_user):
+    # Site admins can appoint a temple's first admin, e.g. the abbot or a helper.
+    if not (group.is_group_admin(current_user) or current_user.is_admin):
         abort(403)
     membership = GroupMember.query.filter_by(group_id=group.id, user_id=user_id).first_or_404()
+    if membership.user.status != "active":
+        abort(400)
     membership.role = "admin"
+    notify(user_id, current_user, f"You're now an admin of {group.name}.",
+           url_for("groups.manage", slug=group.slug) if group.kind == "monastery"
+           else url_for("groups.view", slug=group.slug))
     db.session.commit()
-    return redirect(url_for("groups.view", slug=group.slug))
+    return redirect(request.form.get("next") if (request.form.get("next") or "").startswith("/groups/")
+                    else url_for("groups.view", slug=group.slug))
+
+
+# ---------- Temple admin: each temple looks after its own people ----------
+
+def managed_temple(slug):
+    """The temple for this page, if the current member is allowed to run it."""
+    group = Group.query.filter_by(slug=slug, kind="monastery", approved=True).first_or_404()
+    if not current_user.can_manage(group):
+        abort(403)
+    return group
+
+
+@bp.route("/<slug>/manage")
+@login_required
+def manage(slug):
+    group = managed_temple(slug)
+    pending = User.query.filter_by(status="pending", monastery_id=group.id)         .order_by(User.created_at).all()
+    to_confirm = User.query.filter(User.status == "active", User.monastery_id == group.id,
+                                   User.role.in_(MONASTIC_ROLES),
+                                   User.monastic_confirmed.is_(False))         .order_by(User.created_at).all()
+    invites = InviteCode.query.filter(InviteCode.group_id == group.id, InviteCode.uses_left > 0)         .order_by(InviteCode.created_at.desc()).all()
+    return render_template("manage_temple.html", group=group, pending=pending,
+                           to_confirm=to_confirm, invites=invites)
+
+
+@bp.route("/<slug>/manage/people/<int:user_id>/<action>", methods=["POST"])
+@login_required
+def manage_person(slug, user_id, action):
+    from routes.admin import approve_member, confirm_monastic
+    group = managed_temple(slug)
+    person = db.get_or_404(User, user_id)
+    # A temple admin can only act on people who chose this temple, and never on
+    # themselves (so nobody can confirm their own ordination).
+    if person.monastery_id != group.id or person.id == current_user.id or person.is_admin:
+        abort(403)
+    if action == "approve" and person.status == "pending":
+        approve_member(person)
+    elif action == "reject" and person.status == "pending":
+        db.session.delete(person)
+    elif action == "confirm" and person.status == "active" and person.says_monastic:
+        confirm_monastic(person)
+    else:
+        abort(400)
+    db.session.commit()
+    return redirect(url_for("groups.manage", slug=group.slug))
+
+
+@bp.route("/<slug>/manage/invites", methods=["POST"])
+@login_required
+def manage_invite(slug):
+    from routes.admin import make_invite_code
+    group = managed_temple(slug)
+    code = make_invite_code(request.form.get("uses", 10, type=int),
+                            clean(request.form.get("note"), 160) or f"For {group.name}", group)
+    db.session.commit()
+    flash(f"New invite code for {group.name}: {code}", "success")
+    return redirect(url_for("groups.manage", slug=group.slug))

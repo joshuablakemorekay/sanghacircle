@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Look after {{ group.name }} · SanghaCircle{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Look after {{ group.name }}</h1>
+  <p class="muted">As an admin of this temple, you let your own community in and confirm its monks, nuns and novices. You only see people who chose {{ group.name }} as their home monastery. <a href="{{ url_for('groups.view', slug=group.slug) }}">Back to the temple's page</a></p>
+
+  <div class="card">
+    <h3>Waiting to join ({{ pending|length }})</h3>
+    <p class="small muted">Only let in people you know, or people someone in your community can vouch for.</p>
+    {% for u in pending %}
+    <div class="row-between">
+      <span><strong>{{ u.display_name }}</strong> · {{ u.role_label }}<br>
+        <small class="muted">asked {{ u.created_at|time_ago }}</small></span>
+      <span>
+        <form method="post" action="{{ url_for('groups.manage_person', slug=group.slug, user_id=u.id, action='approve') }}" class="inline">{{ ui.csrf() }}<button class="btn small">Let them in</button></form>
+        <form method="post" action="{{ url_for('groups.manage_person', slug=group.slug, user_id=u.id, action='reject') }}" class="inline">{{ ui.csrf() }}<button class="btn small ghost">Turn down</button></form>
+      </span>
+    </div>
+    {% else %}<p class="muted">No one is waiting.</p>{% endfor %}
+  </div>
+
+  <div class="card">
+    <h3>Monastics to confirm ({{ to_confirm|length }})</h3>
+    <p class="small muted">These members say they are ordained. Confirm only the ones you know really are. Once confirmed, they lose the "not yet confirmed" label and can join monastics-only groups.</p>
+    {% for u in to_confirm %}
+    <div class="row-between">
+      {{ ui.person_chip(u) }}
+      <form method="post" action="{{ url_for('groups.manage_person', slug=group.slug, user_id=u.id, action='confirm') }}" class="inline">{{ ui.csrf() }}<button class="btn small">Confirm</button></form>
+    </div>
+    {% else %}<p class="muted">Nobody to confirm.</p>{% endfor %}
+  </div>
+
+  <div class="card">
+    <h3>Invite codes for {{ group.name }}</h3>
+    <p class="small muted">Anyone who joins with one of these codes gets in straight away, and {{ group.name }} becomes their home monastery. Share it in person or in your temple's own group chat, not publicly.</p>
+    <form method="post" action="{{ url_for('groups.manage_invite', slug=group.slug) }}" class="row-between">
+      {{ ui.csrf() }}
+      <input name="note" placeholder="Who is it for? e.g. Sunday dana group" maxlength="160" class="grow">
+      <input type="number" name="uses" value="10" min="1" max="500" aria-label="How many people can use it" style="width:6rem">
+      <button class="btn small">Make a code</button>
+    </form>
+    {% for i in invites %}
+    <p><code>{{ i.code }}</code> · {{ i.uses_left }} use{{ 's' if i.uses_left != 1 }} left{% if i.note %} · {{ i.note }}{% endif %}</p>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h3>Temple admins</h3>
+    <p class="small muted">To share the work, open the temple's page and press "Make admin" next to a member you trust.</p>
+    {% for m in group.members if m.role == 'admin' %}
+    <div>{{ ui.person_chip(m.user) }}</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -178,14 +178,20 @@ def edit_profile():
             flash("We couldn't find that monastery. Pick one from the list, or leave it blank and add yours from the Groups page.", "error")
             return render_template("edit_profile.html", monasteries=approved_monasteries()), 400
         current_user.display_name = clean(f.get("display_name"), 120) or current_user.display_name
-        if f.get("role") in ROLES:
-            current_user.role = f.get("role")
+        new_role = f.get("role")
+        if new_role in ROLES and new_role != current_user.role:
+            current_user.role = new_role
+            # A confirmation covers the role that was checked, so a new role is checked again.
+            current_user.monastic_confirmed = False
+            if current_user.awaiting_monastic_check:
+                from routes.auth import alert_monastic_check
+                alert_monastic_check(current_user)
         current_user.tradition = valid_tradition(f.get("tradition"))
         set_home_monastery(current_user, monastery)
         current_user.location = clean(f.get("location"), 120)
         current_user.bio = clean(f.get("bio"), 2000)
         vassa = f.get("vassa", type=int)
-        current_user.vassa = vassa if current_user.is_monastic and vassa is not None and vassa >= 0 else None
+        current_user.vassa = vassa if current_user.says_monastic and vassa is not None and vassa >= 0 else None
         db.session.commit()
         flash("Profile saved.", "success")
         return redirect(url_for("main.profile", user_id=current_user.id))

@@ -100,6 +100,10 @@ class User(UserMixin, db.Model):
     # Goes up by one each time the password changes. It is part of the login
     # cookie, so a new password signs out every other device.
     session_version = db.Column(db.Integer, nullable=False, default=0, server_default="0")
+    # Anyone can say they're a monk, nun or novice, but the site only treats them
+    # as one (badge, monastics-only groups) once an admin or their temple's admin
+    # has confirmed it. This stops people pretending to be monastics.
+    monastic_confirmed = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
 
     memberships = db.relationship("GroupMember", back_populates="user", cascade="all, delete-orphan")
     # No database-level foreign key here: user and group already point at each
@@ -126,12 +130,35 @@ class User(UserMixin, db.Model):
         return self.status == "active"
 
     @property
-    def is_monastic(self):
+    def says_monastic(self):
+        """They chose monk, nun or novice, whether or not anyone has confirmed it yet."""
         return self.role in MONASTIC_ROLES
 
     @property
+    def is_monastic(self):
+        """A confirmed monastic: the only kind the site treats as ordained."""
+        return self.says_monastic and bool(self.monastic_confirmed)
+
+    @property
+    def awaiting_monastic_check(self):
+        return self.says_monastic and not self.monastic_confirmed
+
+    @property
     def role_label(self):
-        return ROLES.get(self.role, "Member")
+        label = ROLES.get(self.role, "Member")
+        return f"{label} (not yet confirmed)" if self.awaiting_monastic_check else label
+
+    def can_manage(self, group):
+        """Site admins manage every temple; a temple admin manages their own one."""
+        if group is None or self.status != "active":
+            return False
+        return self.is_admin or (group.kind == "monastery" and group.approved
+                                 and group.is_group_admin(self))
+
+    def managed_temples(self):
+        """The approved monastery groups this person is an admin of."""
+        return [m.group for m in self.memberships
+                if m.role == "admin" and m.group.kind == "monastery" and m.group.approved]
 
     @property
     def initials(self):
@@ -432,6 +459,9 @@ class InviteCode(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     code = db.Column(db.String(40), unique=True, nullable=False)
     note = db.Column(db.String(160), default="")  # e.g. "For Wat Pah Nanachat"
+    # A temple's own code: people who join with it get that temple as their home.
+    group_id = db.Column(db.Integer, db.ForeignKey("group.id"))
+    group = db.relationship("Group")
     uses_left = db.Column(db.Integer, nullable=False, default=1)
     created_by = db.Column(db.Integer, db.ForeignKey("user.id"))
     created_at = db.Column(db.DateTime, default=now)

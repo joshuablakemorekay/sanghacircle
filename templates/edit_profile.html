@@ -18,7 +18,10 @@
     <label>Home monastery {{ ui.monastery_input(request.form.get('monastery', current_user.monastery.name if current_user.monastery else ''), monasteries) }}
       <small class="muted">Not listed? <a href="{{ url_for('groups.new', kind='monastery') }}">Add your monastery</a> and an admin will check it.</small></label>
     <label>Where you are <input name="location" value="{{ current_user.location or '' }}" maxlength="120" placeholder="e.g. Northumberland, UK"></label>
-    {% if current_user.is_monastic %}
+    {% if current_user.awaiting_monastic_check %}
+    <p class="small muted">Your profile shows "{{ current_user.role_label }}" until an admin from your monastery, or a SanghaCircle admin, confirms it. Until then you can't join monastics-only groups. This keeps people from pretending to be ordained.</p>
+    {% endif %}
+    {% if current_user.says_monastic %}
     <label>Vassa (rains retreats completed) <input type="number" name="vassa" min="0" max="99" value="{{ current_user.vassa if current_user.vassa is not none else '' }}"></label>
     {% endif %}
     <label>About you <textarea name="bio" rows="5" maxlength="2000">{{ current_user.bio or '' }}</textarea></label>

@@ -123,6 +123,23 @@ def alert_admins(subject, text):
         ))
 
 
+def alert_temple_admins(group, subject, text):
+    """Email the admins of one temple, linking to that temple's admin page, so
+    each temple can look after its own people without waiting for the site admin."""
+    if group is None:
+        return
+    link = f"{public_base_url()}/groups/{group.slug}/manage"
+    for member in group.members:
+        person = member.user
+        # Site admins already get the alert_admins email, so don't send twice.
+        if member.role == "admin" and person.status == "active" and not person.is_admin:
+            send_in_background(person.email, subject, (
+                f"{text}\n\n"
+                f"Take a look on {group.name}'s admin page: {link}\n\n"
+                "SanghaCircle"
+            ))
+
+
 def send_approved_email(user):
     """Tell someone who asked to join that they're in. Without this they'd have
     to keep trying to log in to find out."""

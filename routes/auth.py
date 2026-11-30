@@ -52,6 +52,10 @@ def register():
             if not invite or invite.uses_left < 1:
                 error = "That invite code isn't valid. Leave it blank to ask to join instead."
 
+        # A temple's own code makes that temple their home, unless they picked one.
+        if invite and invite.group and invite.group.approved and not monastery:
+            monastery = invite.group
+
         if error:
             flash(error, "error")
             return render_template("register.html", form=form, monasteries=approved_monasteries()), 400
@@ -78,16 +82,29 @@ def register():
         db.session.commit()
 
         if user.status == "active":
+            if user.awaiting_monastic_check and not user.is_admin:
+                alert_monastic_check(user)
             login_user(user)
             flash("Welcome to SanghaCircle.", "success")
             return redirect(url_for("main.edit_profile"))
-        accounts.alert_admins("Someone has asked to join SanghaCircle", (
-            f"{user.display_name} ({user.role_label}) has asked to join and is waiting for approval."))
+        message = f"{user.display_name} ({user.role_label}) has asked to join and is waiting for approval."
+        accounts.alert_admins("Someone has asked to join SanghaCircle", message)
+        accounts.alert_temple_admins(user.monastery, "Someone has asked to join SanghaCircle", message)
         flash("Thank you. An admin will look at your request soon. We'll email you when you can log in.",
               "success")
         return redirect(url_for("auth.login"))
 
     return render_template("register.html", form=form, monasteries=approved_monasteries())
+
+
+def alert_monastic_check(user):
+    """Ask the admins (and the person's temple admins) to confirm a new monastic."""
+    message = (f"{user.display_name} says they are a {user.role_label.split(' (')[0].lower()}"
+               f"{' at ' + user.monastery.name if user.monastery else ''}. Until someone who knows them "
+               "confirms it, the site shows them as \"not yet confirmed\" and they can't join "
+               "monastics-only groups.")
+    accounts.alert_admins("Please confirm a new monastic on SanghaCircle", message)
+    accounts.alert_temple_admins(user.monastery, "Please confirm a new monastic on SanghaCircle", message)
 
 
 @bp.route("/login", methods=["GET", "POST"])

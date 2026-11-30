@@ -20,8 +20,19 @@
   </div>
 
   <div class="card">
+    <h3>Monastics to confirm ({{ to_confirm|length }})</h3>
+    <p class="small muted">Members who say they're a monk, nun or novice. Confirm only people you, or their temple, know to be ordained. A temple's own admins can also confirm people from their temple.</p>
+    {% for u in to_confirm %}
+    <div class="row-between">
+      {{ ui.person_chip(u) }}
+      <form method="post" action="{{ url_for('admin.user_action', user_id=u.id, action='confirm') }}" class="inline">{{ ui.csrf() }}<button class="btn small">Confirm</button></form>
+    </div>
+    {% else %}<p class="muted">Nobody to confirm.</p>{% endfor %}
+  </div>
+
+  <div class="card">
     <h3>New monasteries to check ({{ pending_groups|length }})</h3>
-    <p class="small muted">Approved monasteries appear in everyone's "Home monastery" list, so check each one is a real place.</p>
+    <p class="small muted">Approved monasteries appear in everyone's "Home monastery" list, so check each one is a real place. The person who asked becomes that temple's admin, so they can let people in and confirm its monastics. Only approve someone you trust with that.</p>
     {% for g in pending_groups %}
     <div class="row-between">
       <span><a href="{{ url_for('groups.view', slug=g.slug) }}"><strong>{{ g.name }}</strong></a><br>
@@ -36,15 +47,19 @@
 
   <div class="card">
     <h3>Invite codes</h3>
-    <p class="small muted">Anyone with a code joins straight away, without waiting for approval. Give one to a monastery to share with its community.</p>
+    <p class="small muted">Anyone with a code joins straight away, without waiting for approval. Pick a temple to make it that temple's code: people who use it get that temple as their home monastery.</p>
     <form method="post" action="{{ url_for('admin.create_invite') }}" class="row-between">
       {{ ui.csrf() }}
       <input name="note" placeholder="Who is it for? e.g. our vihara lay community" maxlength="160" class="grow">
+      <select name="group_id" aria-label="Which temple is it for">
+        <option value="">No temple</option>
+        {% for g in monasteries %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}
+      </select>
       <input type="number" name="uses" value="10" min="1" max="500" aria-label="How many people can use it" style="width:6rem">
       <button class="btn small">Make a code</button>
     </form>
     {% for i in invites %}
-    <p><code>{{ i.code }}</code> · {{ i.uses_left }} use{{ 's' if i.uses_left != 1 }} left{% if i.note %} · {{ i.note }}{% endif %}</p>
+    <p><code>{{ i.code }}</code> · {{ i.uses_left }} use{{ 's' if i.uses_left != 1 }} left{% if i.group %} · 🏯 {{ i.group.name }}{% endif %}{% if i.note %} · {{ i.note }}{% endif %}</p>
     {% endfor %}
   </div>
 
