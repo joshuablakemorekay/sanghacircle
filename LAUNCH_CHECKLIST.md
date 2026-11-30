@@ -23,7 +23,8 @@ Everything that must be done before SanghaCircle is promoted to the public.
 ## Temple pilot
 
 - [ ] Ask the abbot to bless the trial at the temple.
-- [ ] Test every feature on my phone with a test account, then delete it.
+- [x] Test every feature on my phone with a test account, then delete it.
+  - Done 30 November 2026: a full test of a local copy (fixed three bugs), then a check on my iPhone of the live site, logged in as joshua@smoald.com (admin).
 - [ ] Create the trial invite code on the admin page and add it to `docs/pilot/how-to-join.md`.
 - [ ] Start a "SanghaCircle feedback" group.
 - Everything is collected in `SMOALD\sanghacircle\SanghaCircle Pilot Launch Pack.pdf` (OneDrive).
@@ -31,7 +32,7 @@ Everything that must be done before SanghaCircle is promoted to the public.
 ## Site setup
 
 - [ ] Change `ADMIN_EMAIL` on Render to joshuablakemorekay@gmail.com, then sign up with it to claim admin.
-- [ ] Confirm the name "Wat Mahathat UK" in `starter_monasteries.py`.
+- [x] Confirm the name "Wat Mahathat UK" in `starter_monasteries.py`. Confirmed correct on 30 November 2026.
 - [x] Add password reset by email, so members who forget their password aren't locked out.
   - Live since 13 November 2026. A real reset email reached joshua@smoald.com and its link opened the reset form.
 
