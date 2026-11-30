@@ -135,3 +135,18 @@ def test_pending_member_can_reset_but_not_log_in(client, outbox):
                            data={"password": "brand-new-pw", "confirm_password": "brand-new-pw"})
     assert "/login" in response.headers["Location"]
     assert client.get("/").status_code == 302  # still logged out
+
+
+# ---------- Changing your password while logged in ----------
+
+def test_change_password_needs_the_current_one(client):
+    user = make_user("Changer")
+    login(client, user)
+    client.post("/account/password", data={"current_password": "wrong", "new_password": "newpass123",
+                                           "confirm_password": "newpass123"})
+    assert user.check_password("password123")
+
+    client.post("/account/password", data={"current_password": "password123", "new_password": "newpass123",
+                                           "confirm_password": "newpass123"})
+    assert user.check_password("newpass123")
+    assert client.get("/profile/edit").status_code == 200  # this device stays logged in

@@ -43,6 +43,17 @@
   {% endif %}
 
   <details class="card">
+    <summary><strong>Change my password</strong></summary>
+    <form class="form" method="post" action="{{ url_for('main.change_password') }}">
+      {{ ui.csrf() }}
+      <label>Current password <input type="password" name="current_password" required autocomplete="current-password"></label>
+      <label>New password <input type="password" name="new_password" minlength="8" required autocomplete="new-password"></label>
+      <label>New password again <input type="password" name="confirm_password" minlength="8" required autocomplete="new-password"></label>
+      <button class="btn">Change password</button>
+    </form>
+  </details>
+
+  <details class="card">
     <summary class="danger"><strong>Delete my account</strong></summary>
     <form class="form" method="post" action="{{ url_for('main.delete_account') }}">
       {{ ui.csrf() }}

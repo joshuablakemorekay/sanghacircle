@@ -1,6 +1,6 @@
 """The heart of the site: the feed, posts, profiles, your circle and search."""
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
-from flask_login import current_user, login_required, logout_user
+from flask_login import current_user, login_required, login_user, logout_user
 from sqlalchemy import and_, or_
 
 import accounts
@@ -197,6 +197,28 @@ def edit_profile():
         return redirect(url_for("main.profile", user_id=current_user.id))
     blocked = [b.blocked for b in Block.query.filter_by(blocker_id=current_user.id)]
     return render_template("edit_profile.html", monasteries=approved_monasteries(), blocked=blocked)
+
+
+@bp.route("/account/password", methods=["POST"])
+@login_required
+@limiter.limit("10 per 15 minutes")
+def change_password():
+    """Change your password while logged in. Other devices are signed out."""
+    f = request.form
+    if not current_user.check_password(f.get("current_password", "")):
+        flash("Your current password isn't right, so nothing was changed.", "error")
+    elif len(f.get("new_password", "")) < 8:
+        flash("Your new password needs at least 8 characters.", "error")
+    elif f.get("new_password") != f.get("confirm_password"):
+        flash("The two new passwords don't match.", "error")
+    else:
+        current_user.set_password(f["new_password"])  # also signs out every other device
+        db.session.commit()
+        login_user(current_user._get_current_object(), remember=True)  # keep this device signed in with the new version
+        accounts.send_changed_email(current_user,
+                                    accounts.public_base_url() + url_for("auth.forgot_password"))
+        flash("Password changed. Any other devices have been signed out.", "success")
+    return redirect(url_for("main.edit_profile"))
 
 
 @bp.route("/account/delete", methods=["POST"])
