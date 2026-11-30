@@ -95,7 +95,7 @@
       <span class="avatar xs role-{{ c.author.role }}">{{ c.author.initials }}</span>
       <div class="bubble">
         <a href="{{ url_for('main.profile', user_id=c.author.id) }}"><strong>{{ c.author.display_name }}</strong></a>
-        {{ c.body }}
+        <span class="comment-text">{{ c.body }}</span>
         <div class="small muted">{{ c.created_at|time_ago }}
           {% if current_user.id in (c.author_id, post.author_id) or current_user.is_admin %}
           · <form class="inline" method="post" action="{{ url_for('main.delete_comment', comment_id=c.id) }}">{{ csrf() }}<input type="hidden" name="next" value="{{ request.full_path }}"><button class="link small">Delete</button></form>

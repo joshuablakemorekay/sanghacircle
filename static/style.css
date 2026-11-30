@@ -147,7 +147,9 @@ textarea { width: 100%; resize: vertical; }
 .react.on { background: var(--saffron-soft); border-color: var(--saffron); color: var(--saffron-dark); font-weight: 600; }
 .comments { margin-top: 0.6rem; }
 .comment { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
-.bubble { background: var(--bg); border-radius: 12px; padding: 0.4rem 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble { background: var(--bg); border-radius: 12px; padding: 0.4rem 0.75rem; overflow-wrap: anywhere; }
+/* Keep the line breaks a member typed, but not the template's own indentation. */
+.comment-text { white-space: pre-wrap; }
 .bubble a { color: var(--ink); }
 .comment-form { display: flex; gap: 0.4rem; margin-top: 0.4rem; }
 .comment-form input { flex: 1; border-radius: 999px; }
