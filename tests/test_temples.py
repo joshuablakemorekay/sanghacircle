@@ -104,6 +104,9 @@ def test_temple_admin_confirms_their_monks_but_not_themselves(client):
     db.session.commit()
 
     login(client, abbot)
+    page = client.get(f"/groups/{temple.slug}/manage").data
+    assert b"Novice" in page and b"aren't confirmed yet yourself" in page
+    assert f"/people/{abbot.id}/confirm".encode() not in page  # no button to confirm yourself
     client.post(f"/groups/{temple.slug}/manage/people/{novice.id}/confirm")
     assert db.session.get(User, novice.id).is_monastic
     assert client.post(f"/groups/{temple.slug}/manage/people/{abbot.id}/confirm").status_code == 403

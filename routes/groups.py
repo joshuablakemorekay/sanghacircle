@@ -150,11 +150,15 @@ def managed_temple(slug):
 @login_required
 def manage(slug):
     group = managed_temple(slug)
-    pending = User.query.filter_by(status="pending", monastery_id=group.id)         .order_by(User.created_at).all()
-    to_confirm = User.query.filter(User.status == "active", User.monastery_id == group.id,
-                                   User.role.in_(MONASTIC_ROLES),
-                                   User.monastic_confirmed.is_(False))         .order_by(User.created_at).all()
-    invites = InviteCode.query.filter(InviteCode.group_id == group.id, InviteCode.uses_left > 0)         .order_by(InviteCode.created_at.desc()).all()
+    pending = (User.query.filter_by(status="pending", monastery_id=group.id)
+               .order_by(User.created_at).all())
+    to_confirm = (User.query.filter(User.status == "active", User.monastery_id == group.id,
+                                    User.role.in_(MONASTIC_ROLES),
+                                    User.monastic_confirmed.is_(False),
+                                    User.id != current_user.id)  # nobody confirms themselves
+                  .order_by(User.created_at).all())
+    invites = (InviteCode.query.filter(InviteCode.group_id == group.id, InviteCode.uses_left > 0)
+               .order_by(InviteCode.created_at.desc()).all())
     return render_template("manage_temple.html", group=group, pending=pending,
                            to_confirm=to_confirm, invites=invites)
 

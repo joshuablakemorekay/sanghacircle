@@ -30,6 +30,7 @@
       <form method="post" action="{{ url_for('groups.manage_person', slug=group.slug, user_id=u.id, action='confirm') }}" class="inline">{{ ui.csrf() }}<button class="btn small">Confirm</button></form>
     </div>
     {% else %}<p class="muted">Nobody to confirm.</p>{% endfor %}
+    {% if current_user.awaiting_monastic_check %}<p class="small muted">You aren't confirmed yet yourself. Nobody can confirm themselves, so another admin of this temple, or a SanghaCircle admin, will do that.</p>{% endif %}
   </div>
 
   <div class="card">
