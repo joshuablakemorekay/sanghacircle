@@ -187,6 +187,15 @@ def create_app(test_config=None):
             flash("Your account is not active right now.", "error")
             return redirect(url_for("auth.login"))
 
+    # A version number on the stylesheet link, taken from when style.css last
+    # changed. Browsers then fetch the new file after every colour change
+    # instead of showing an old saved copy.
+    css_version = int(os.path.getmtime(os.path.join(app.static_folder, "style.css")))
+
+    @app.context_processor
+    def static_versions():
+        return {"css_version": css_version}
+
     @app.context_processor
     def badge_counts():
         if not current_user.is_authenticated:
