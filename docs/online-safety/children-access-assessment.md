@@ -1,6 +1,6 @@
 # Children's access assessment: SanghaCircle
 
-**Status:** DRAFT for Joshua Kay to check and sign off. Drafted 13 November 2026, updated 30 November and 1 December 2026.
+**Status:** Signed off by Joshua Kay on 1 December 2026. Drafted 13 November 2026, updated 30 November and 1 December 2026.
 **Next review:** at least once a year (next: **13 November 2027**), and straight away if there's evidence that children are using the site.
 
 Under the UK Online Safety Act 2023, every user-to-user service has to assess whether children (under 18) are likely to use it. If they are, it must also do a children's risk assessment and follow the extra child-safety duties. This record follows Ofcom's two stages.
@@ -60,4 +60,4 @@ It's met if **either**:
 
 ## Sign-off
 
-Checked and agreed by: ______________________ (Joshua Kay)  Date: ____________
+Checked and agreed by: **Joshua Kay**  Date: **1 December 2026**

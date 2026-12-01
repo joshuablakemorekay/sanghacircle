@@ -1,6 +1,6 @@
 # Illegal content risk assessment: SanghaCircle
 
-**Status:** DRAFT for Joshua Kay to check and sign off. Drafted 13 November 2026, updated 30 November and 1 December 2026.
+**Status:** Signed off by Joshua Kay on 1 December 2026. Drafted 13 November 2026, updated 30 November and 1 December 2026.
 **Next review:** before any significant change to the site (for example photos in posts or messages, or opening to the public), and at least once a year. Next date: **13 November 2027**.
 **Person accountable for online safety:** Joshua Kay (site owner and admin).
 
@@ -124,4 +124,4 @@ Redo this assessment **before** any of these:
 
 ## Sign-off
 
-Checked and agreed by: ______________________ (Joshua Kay)  Date: ____________
+Checked and agreed by: **Joshua Kay**  Date: **1 December 2026**
