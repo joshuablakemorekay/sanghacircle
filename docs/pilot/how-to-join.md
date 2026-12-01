@@ -26,7 +26,7 @@ This is a **trial**. For the first few weeks it's just our temple, and your feed
 
 ## First things to do
 
-- **Finish your profile.** Add your tradition, where you live (just the town is fine) and a few words about yourself. You can change these any time from **Edit profile**.
+- **Finish your profile.** Add your tradition, where you live (just the town is fine) and a few words about yourself. If you like, add a profile picture and a cover photo too. Only other members can see them. You can change all of these any time from **Edit profile**.
 - **Find people you know.** Open **Circle** to see people from the temple, and tap **Add to circle**. Once they accept, you'll see each other's posts and can message each other.
 - **Join the temple's group** under **Groups**, so you see its news and events.
 

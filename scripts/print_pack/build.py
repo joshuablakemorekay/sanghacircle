@@ -2,6 +2,7 @@
 
   - SanghaCircle Pilot Launch Pack (<date>).pdf    nine parts, everything for the pilot
   - SanghaCircle - What I Need To Do (<date>).pdf  the one-page to-do sheet
+  - SanghaCircle - How to Join (guide for temple members, <date>).pdf  for temple members
   - SanghaCircle Legal Papers to Sign (<date>).pdf the four papers with signature boxes
     (or "Legal Papers (signed <date>).pdf", with names and dates filled in, once all four are signed off)
 
@@ -28,7 +29,7 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-from launch_pack import DATE, build_pack, build_sheet
+from launch_pack import DATE, build_pack, build_sheet, md, page
 from legal_papers import build_legal
 
 REPO = Path(__file__).resolve().parents[2]
@@ -69,6 +70,8 @@ def main():
         f"SanghaCircle Pilot Launch Pack ({DATE}).pdf": build_pack(REPO, terms_page, ico_text),
         f"SanghaCircle - What I Need To Do ({DATE}).pdf": build_sheet(),
         legal_name or f"SanghaCircle Legal Papers to Sign ({DATE}).pdf": legal_page,
+        f"SanghaCircle - How to Join (guide for temple members, {DATE}).pdf":
+            page("SanghaCircle - How to Join", md(REPO, "docs/pilot/how-to-join.md")),
     }
     browser = find_browser()
     with tempfile.TemporaryDirectory() as tmp:

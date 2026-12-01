@@ -9,14 +9,16 @@ from pathlib import Path
 
 from legal_papers import CSS as BASE_CSS, convert, inline
 
-DATE = "30 November 2026"
+DATE = "1 December 2026"
 
 PART1 = f"""
 ## Where SanghaCircle is now ({DATE})
 
-Live at **sanghacircle.onrender.com**, invite-only, with profiles, a feed, circles, groups, events, private messages, notifications, search, reporting, blocking, password reset and change, email alerts for admins, a privacy policy and terms of use.
+Live at **sanghacircle.onrender.com**, invite-only, with profiles, a feed, circles, groups, events, private messages, notifications, search, reporting, blocking, password reset and change, profile pictures and cover photos, email alerts for admins, a privacy policy and terms of use.
 
-**New since the 13 November pack:** temple admins (each temple looks after its own people), invite codes that belong to a temple, and confirming who is really a monk, nun or novice. 71 automated tests pass. The whole site was tested on {DATE}, three small bugs were fixed, and I checked the live site on my phone, logged in as the admin (joshua@smoald.com).
+**New since the 13 November pack:** temple admins (each temple looks after its own people), invite codes that belong to a temple, and confirming who is really a monk, nun or novice. The whole site was tested on 30 November 2026, three small bugs were fixed, and I checked the live site on my phone, logged in as the admin (joshua@smoald.com).
+
+**New on 1 December 2026:** members can add a profile picture and cover photo. Photos are shrunk, the hidden location data phones add is removed, and only members can see them. The four safety and privacy papers were updated for photos and signed off. 80 automated tests pass.
 
 **The plan:** a small trial at my own temple first. Monks and nuns plus a handful of trusted lay supporters, about 10 to 30 people, for about 4 weeks. Then temple by temple, the way Facebook spread one university at a time.
 
@@ -24,16 +26,16 @@ Live at **sanghacircle.onrender.com**, invite-only, with profiles, a feed, circl
 
 | # | What | Who | Status |
 |---|---|---|---|
-| 1 | Ask the abbot to bless the trial: agree that the temple is named on the site, and who is invited | Josh | To do |
-| 2 | Confirm the temple's name as shown on the site ("Wat Mahathat UK") | Josh | **Done** {DATE} |
-| 3 | ICO data protection fee: ask my Senior Advisor (Part 2), then pay or record why not | Josh | Waiting on advisor |
-| 4 | Read and sign the four papers (Parts 4 to 7) | Josh | To do |
+| 1 | Ask the abbot to bless the trial: agree that the temple is named on the site, and who is invited | Josh | Asked by email 1 December 2026; waiting for a reply |
+| 2 | Confirm the temple's name as shown on the site ("Wat Mahathat UK") | Josh | **Done** 30 November 2026 |
+| 3 | ICO data protection fee: ask my Senior Advisor (Part 2), then pay or record why not | Josh | Asked by email 1 December 2026; waiting on advisor |
+| 4 | Read and sign the four papers (Parts 4 to 7) | Josh | **Done** 1 December 2026 |
 
 ### Should be done before the first invite
 
 | # | What | Who | Status |
 |---|---|---|---|
-| 5 | Test every feature on my phone | Josh | **Done** {DATE} |
+| 5 | Test every feature on my phone | Josh | **Done** 30 November 2026 |
 | 6 | Make the temple's invite code: Groups → Wat Mahathat UK → **Look after this temple** → about 30 uses. Write it on the join guide (Part 8) | Josh | To do |
 | 7 | Start a "SanghaCircle feedback" group so people can say what's confusing or broken | Josh | To do |
 | 8 | When the abbot or a trusted helper has joined, press **Make admin** next to them on the temple's page and give them Part 9 | Josh | To do |
@@ -41,7 +43,7 @@ Live at **sanghacircle.onrender.com**, invite-only, with profiles, a feed, circl
 
 ### Not needed for the trial
 
-- Photo uploads, email notifications for messages and paid hosting: wait until the trial shows what people actually want.
+- Photos in posts or messages, email notifications for messages and paid hosting: wait until the trial shows what people actually want.
 
 ## How to judge the trial (after about 4 weeks)
 
@@ -57,10 +59,10 @@ PARTS = [
     ("Getting ready for the temple pilot", "Work through the checklist"),
     ("ICO fee: note for my Senior Advisor", "Take to my Senior Advisor"),
     ("Terms of use and community guidelines", "Already live at /terms. Read to be familiar"),
-    ("Illegal content risk assessment", "Read, check, sign"),
-    ("Children's access assessment", "Read, check, sign"),
-    ("Data protection impact assessment (DPIA)", "Read, tick the measures, sign"),
-    ("Record of processing", "Read, check, sign"),
+    ("Illegal content risk assessment", "Signed 1 December 2026"),
+    ("Children's access assessment", "Signed 1 December 2026"),
+    ("Data protection impact assessment (DPIA)", "Signed 1 December 2026"),
+    ("Record of processing", "Signed 1 December 2026"),
     ("How to join SanghaCircle (guide for temple members)", "Add the invite code, then print or share"),
     ("Looking after your temple (guide for temple admins)", "Give to the abbot or helper you make temple admin"),
 ]
@@ -137,13 +139,13 @@ def build_pack(repo, terms_page, ico_text):
                    for n, (w, d) in enumerate(PARTS, 1))
     cover = (f"<section class='cover'><div class='tag'>SanghaCircle · Joshua Kay · {DATE}</div>"
              "<h1>Pilot launch pack</h1>"
-             "<p>Everything for the trial at Wat Mahathat UK in one place. This replaces the 13 November pack, "
-             "which was made before temple admins and monastic confirmation were added.</p>"
+             "<p>Everything for the trial at Wat Mahathat UK in one place. This replaces the 30 November pack, "
+             "which was made before profile photos were added and the four papers were signed.</p>"
              "<table><thead><tr><th>Part</th><th>What it is</th><th>What to do with it</th></tr></thead>"
              f"<tbody>{rows}</tbody></table>"
              "<p style='font-size:9pt;color:#555'>Parts 4 to 7 were drafted with an AI assistant and are not "
              "legal advice. Check them against Ofcom's guidance (ofcom.org.uk/online-safety) and the ICO's "
-             "(ico.org.uk) before signing.</p></section>")
+             "(ico.org.uk). All four were signed off on 1 December 2026.</p></section>")
     sources = [
         convert(PART1),
         ico_note_html(ico_text),
@@ -163,14 +165,13 @@ def build_pack(repo, terms_page, ico_text):
 
 
 SHEET_STEPS = [
-    ("Ask the abbot", "Get their blessing for a small trial at the temple. "
-     "(The temple's name on the site, \"Wat Mahathat UK\", is confirmed.)", False),
-    ("Ask my Senior Advisor about the ICO fee", "Take them the note (Part 2 of the pack). If they say pay, "
-     "it's £47 a year by direct debit at ico.org.uk.", False),
-    ("Read and sign 4 papers", "Parts 4 to 7 of the pack, or the separate \"Legal Papers to Sign\" print "
-     "(the same papers). Check they're true and sign the box at the end of each. In short: the site is "
-     "low risk, it's for adults only, and members' information is protected.", False),
-    ("Try the site on my phone", f"Done on {DATE}.", True),
+    ("Ask the abbot", "Get their blessing for a small trial at the temple. Asked by email on 1 December "
+     "2026: waiting for their reply. (The temple's name on the site, \"Wat Mahathat UK\", is confirmed.)", False),
+    ("Ask my Senior Advisor about the ICO fee", "Asked by email on 1 December 2026: waiting for their reply. "
+     "If they say pay, it's £47 a year by direct debit at ico.org.uk. The note is Part 2 of the pack.", False),
+    ("Read and sign 4 papers", "Signed on 1 December 2026. The signed copy is <i>SanghaCircle Legal Papers "
+     "(signed 1 December 2026).pdf</i>.", True),
+    ("Try the site on my phone", "Done on 30 November 2026.", True),
     ("Make the temple's invite code", "Groups → Wat Mahathat UK → <b>Look after this temple</b>. Make a code "
      "with about 30 uses. Everyone who uses it gets the temple as their home. Write it on the join guide "
      "(Part 8).", False),
@@ -204,7 +205,7 @@ def build_sheet():
     body = (f"<div class='tag'>Updated {DATE}</div><h1>SanghaCircle trial: what I need to do</h1>"
             "<p>The website is ready. Before inviting people from the temple, do these things, in this order.</p>"
             f"{steps}<p class='foot'><b>Where things are:</b> the full pack is <i>SanghaCircle Pilot Launch Pack "
-            f"({DATE}).pdf</i> and the papers to sign are also printed on their own in <i>SanghaCircle Legal "
-            f"Papers to Sign ({DATE}).pdf</i>, both in the same folder as this sheet. Stuck on anything? "
+            f"({DATE}).pdf</i>, one folder up, and the signed papers are printed on their own in <i>SanghaCircle "
+            "Legal Papers (signed 1 December 2026).pdf</i>, in the same folder as this sheet. Stuck on anything? "
             "Ask Claude.</p>")
     return page("SanghaCircle - What I Need To Do", body, SHEET_CSS)
