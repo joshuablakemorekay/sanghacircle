@@ -121,6 +121,11 @@ def create_app(test_config=None):
         MAX_CONTENT_LENGTH=1024 * 1024,
     )
     if os.environ.get("RENDER"):  # Render sets this on the live site
+        # The secret key signs login cookies and password-reset links. The
+        # fallback above is public in the code, so anyone could forge a login
+        # with it. Refuse to start the live site rather than run with it.
+        if app.config["SECRET_KEY"] == "dev-only-change-me":
+            raise RuntimeError("SECRET_KEY must be set on the live site.")
         # Login cookies only travel over encrypted (https) connections, aren't
         # sent along when another site links here with a form, and "remember me"
         # lasts 30 days rather than Flask-Login's default of a year.
