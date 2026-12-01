@@ -16,6 +16,7 @@ Mako==1.4.3
 MarkupSafe==3.0.4
 ordered-set==4.1.0
 packaging==26.3
+pillow==13.0.0
 psycopg==3.3.6
 psycopg-binary==3.3.6
 SQLAlchemy==2.1.6

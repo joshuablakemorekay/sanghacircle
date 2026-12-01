@@ -2,9 +2,18 @@
 
 {% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
 
+{# Their profile picture if they've added one, otherwise their initials. size: "", xs, sm or xl #}
+{% macro avatar(user, size="") -%}
+{%- if user.avatar_id -%}
+<img class="avatar {{ size }}" src="{{ url_for('main.photo', photo_id=user.avatar_id) }}" alt="" loading="lazy">
+{%- else -%}
+<span class="avatar {{ size }} role-{{ user.role }}">{{ user.initials }}</span>
+{%- endif -%}
+{%- endmacro %}
+
 {% macro person_chip(user, sub=True) %}
 <a class="chip" href="{{ url_for('main.profile', user_id=user.id) }}">
-  <span class="avatar role-{{ user.role }}">{{ user.initials }}</span>
+  {{ avatar(user) }}
   <span>
     <strong>{{ user.display_name }}</strong>
     {% if sub %}<small>{{ user.role_label }}{% if user.monastery %} · {{ user.monastery.name }}{% endif %}</small>{% endif %}
@@ -39,7 +48,7 @@
   <input type="hidden" name="next" value="{{ request.full_path }}">
   {% if group %}<input type="hidden" name="group_id" value="{{ group.id }}">{% endif %}
   <div class="composer-row">
-    <span class="avatar role-{{ current_user.role }}">{{ current_user.initials }}</span>
+    {{ avatar(current_user) }}
     <textarea name="body" rows="3" maxlength="5000" placeholder="{{ placeholder }}" required></textarea>
   </div>
   <div class="composer-actions">
@@ -92,7 +101,7 @@
     {% endif %}
     {% for c in shown %}
     <div class="comment">
-      <span class="avatar xs role-{{ c.author.role }}">{{ c.author.initials }}</span>
+      {{ avatar(c.author, "xs") }}
       <div class="bubble">
         <a href="{{ url_for('main.profile', user_id=c.author.id) }}"><strong>{{ c.author.display_name }}</strong></a>
         <span class="comment-text">{{ c.body }}</span>

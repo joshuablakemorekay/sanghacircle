@@ -5,7 +5,7 @@ Run locally with:  .\\.venv\\Scripts\\python.exe app.py
 import os
 from datetime import datetime, timedelta
 
-from flask import Flask, flash, redirect, render_template, session, url_for
+from flask import Flask, flash, redirect, render_template, request, session, url_for
 from flask_login import LoginManager, current_user, logout_user
 from flask_migrate import Migrate, stamp, upgrade
 from flask_wtf.csrf import CSRFProtect
@@ -140,10 +140,27 @@ def create_app(test_config=None):
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
 
     db.init_app(app)
+
+    @app.before_request
+    def allow_bigger_photo_uploads():
+        # Forms are capped at 1 MB, but a phone photo can be several. Raise the
+        # cap for the photo upload only. This has to run before the CSRF check,
+        # which reads the form, so it is registered first.
+        if request.endpoint == "main.upload_photo":
+            from photos import MAX_UPLOAD_BYTES
+            request.max_content_length = MAX_UPLOAD_BYTES
+
     csrf.init_app(app)
     login_manager.init_app(app)
     limiter.init_app(app)
     migrate.init_app(app, db, directory=os.path.join(app.root_path, "migrations"))
+
+    @app.errorhandler(413)
+    def upload_too_big(error):
+        if request.endpoint == "main.upload_photo":
+            flash("That picture is too big. Please choose one under 10 MB.", "error")
+            return redirect(url_for("main.edit_profile"))
+        return error
 
     @app.errorhandler(429)
     def too_many_attempts(error):

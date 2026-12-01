@@ -8,7 +8,7 @@
   <div class="card">
     {% for t in threads %}
     <a class="note {{ 'unread' if t.unread }}" href="{{ url_for('messages.thread', user_id=t.partner.id) }}">
-      <span class="avatar role-{{ t.partner.role }}">{{ t.partner.initials }}</span>
+      {{ ui.avatar(t.partner) }}
       <span class="grow">
         <strong>{{ t.partner.display_name }}</strong>{% if t.unread %} <span class="badge">{{ t.unread }}</span>{% endif %}<br>
         <small class="muted">{{ 'You: ' if t.last.sender_id == current_user.id }}{{ t.last.body|truncate(70) }} · {{ t.last.created_at|time_ago }}</small>

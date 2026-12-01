@@ -1,11 +1,12 @@
 """The heart of the site: the feed, posts, profiles, your circle and search."""
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 from sqlalchemy import and_, or_
 
 import accounts
+import photos
 from models import (REACTIONS, ROLES, Block, Comment, Connection, Group, GroupMember, Notification, Post,
-                    Reaction, Report, User, can_view_post, connected_ids, connection_between, db, hidden_ids,
+                    Photo, Reaction, Report, User, clear_photo, can_view_post, connected_ids, connection_between, db, hidden_ids,
                     approved_monasteries, find_monastery, notify, set_home_monastery,
                     erase_user, valid_tradition, with_post_details)
 from routes import clean, limiter
@@ -197,6 +198,54 @@ def edit_profile():
         return redirect(url_for("main.profile", user_id=current_user.id))
     blocked = [b.blocked for b in Block.query.filter_by(blocker_id=current_user.id)]
     return render_template("edit_profile.html", monasteries=approved_monasteries(), blocked=blocked)
+
+
+@bp.route("/profile/photo", methods=["POST"])
+@login_required
+@limiter.limit("20 per hour")
+def upload_photo():
+    """Add, change or remove your profile picture or cover photo."""
+    kind = request.form.get("kind")
+    if kind not in photos.SIZES:
+        abort(400)
+    label = "profile picture" if kind == "avatar" else "cover photo"
+    if request.form.get("remove"):
+        clear_photo(current_user, kind)
+        db.session.commit()
+        flash(f"Your {label} has been removed.", "success")
+        return redirect(url_for("main.edit_profile"))
+    upload = request.files.get("photo")
+    if not upload or not upload.filename:
+        flash("Choose a picture first.", "error")
+        return redirect(url_for("main.edit_profile"))
+    try:
+        data = photos.shrink(upload.stream, kind)
+    except photos.BadPhoto:
+        flash("We couldn't read that picture. Try a JPEG or PNG photo.", "error")
+        return redirect(url_for("main.edit_profile"))
+    clear_photo(current_user, kind)
+    photo = Photo(user_id=current_user.id, kind=kind, data=data)
+    db.session.add(photo)
+    db.session.flush()  # gives the new photo its id
+    setattr(current_user, f"{kind}_id", photo.id)
+    db.session.commit()
+    flash(f"Your {label} has been updated.", "success")
+    return redirect(url_for("main.edit_profile"))
+
+
+@bp.route("/photo/<int:photo_id>.jpg")
+@login_required
+def photo(photo_id):
+    """Send one profile picture or cover photo. Only members can see them."""
+    item = db.get_or_404(Photo, photo_id)
+    owner = db.session.get(User, item.user_id)
+    if not current_user.is_admin and (owner.status != "active" or owner.id in hidden_ids(current_user.id)):
+        abort(404)
+    response = Response(item.data, mimetype="image/jpeg")
+    # A changed picture gets a new address, so this one never changes. "private"
+    # keeps shared caches from storing a members-only picture.
+    response.headers["Cache-Control"] = "private, max-age=31536000, immutable"
+    return response
 
 
 @bp.route("/account/password", methods=["POST"])

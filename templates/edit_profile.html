@@ -3,6 +3,24 @@
 {% block title %}Edit profile · SanghaCircle{% endblock %}
 {% block content %}
 <section class="narrow">
+  <div class="card form photos">
+    <h1>Your photos</h1>
+    {% for kind, label, help in [('avatar', 'Profile picture', 'Shown as a circle next to your name.'),
+                                 ('cover', 'Cover photo', 'The wide banner at the top of your profile.')] %}
+    <form method="post" action="{{ url_for('main.upload_photo') }}" enctype="multipart/form-data" class="photo-row">
+      {{ ui.csrf() }}<input type="hidden" name="kind" value="{{ kind }}">
+      {% if kind == 'avatar' %}{{ ui.avatar(current_user, "xl") }}
+      {% else %}<div class="cover cover-preview role-{{ current_user.role }}">{% if current_user.cover_id %}<img src="{{ url_for('main.photo', photo_id=current_user.cover_id) }}" alt="">{% endif %}</div>{% endif %}
+      <label>{{ label }} <small class="muted">{{ help }} JPEG or PNG, up to 10 MB.</small>
+        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+      <div class="profile-actions">
+        <button class="btn small">Upload</button>
+        {% if current_user[kind ~ '_id'] %}<button class="btn small ghost" name="remove" value="1">Remove</button>{% endif %}
+      </div>
+    </form>
+    {% endfor %}
+  </div>
+
   <form class="card form" method="post">
     {{ ui.csrf() }}
     <h1>Your profile</h1>
