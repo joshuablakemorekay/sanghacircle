@@ -33,7 +33,7 @@ from launch_pack import DATE, build_pack, build_sheet, md, page
 from legal_papers import build_legal
 
 REPO = Path(__file__).resolve().parents[2]
-TERMS_URL = "https://sanghacircle.onrender.com/terms"
+TERMS_URL = "https://sanghacircle.smoald.com/terms"
 CHROME_PLACES = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",

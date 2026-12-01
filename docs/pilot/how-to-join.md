@@ -10,7 +10,7 @@ This is a **trial**. For the first few weeks it's just our temple, and your feed
 
 ## Joining (about 3 minutes)
 
-1. On your phone or computer, go to **sanghacircle.onrender.com**
+1. On your phone or computer, go to **sanghacircle.smoald.com**
 2. **Be patient the first time.** If nobody has used the site for a while, it can take up to a minute to wake up. That's normal.
 3. Tap **Join SanghaCircle**.
 4. Fill in:

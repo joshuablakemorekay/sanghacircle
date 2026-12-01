@@ -2,7 +2,7 @@
 
 A social network for the Sangha (monks, nuns, lay Buddhists and friends), built so communities can keep in touch.
 
-**Live:** https://sanghacircle.onrender.com (invite-only while in early testing)
+**Live:** https://sanghacircle.smoald.com (invite-only while in early testing)
 
 ## What It Does
 
