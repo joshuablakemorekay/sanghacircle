@@ -105,7 +105,7 @@ Ofcom groups illegal content into "priority" kinds. Each is rated **negligible**
 | **Check monastic status** before showing someone as a monk or nun | **Done** (30 November 2026). Unconfirmed monastics are labelled "not yet confirmed"; a site admin or the person's temple admin confirms them; changing role needs a fresh check |
 | **Temple admins** so reports and approvals aren't left to one person | **Partly done** (30 November 2026). Temple admins approve their own temple's join requests and confirm its monastics. Reports still go to the site admin only |
 | **Profile photos** (added 1 December 2026): members-only, hidden location data removed, reportable through the profile's report option, and admins can remove a member's photos with one button | Done |
-| Check whether any of Ofcom's measures for services that allow images (such as matching uploads against lists of known abuse images) apply to a service this size | To do (Joshua Kay) |
+| Check whether Ofcom's measures for services that allow images apply here | **Done** (1 December 2026). They don't. Matching uploads against lists of known abuse images (Ofcom's Illegal content Codes of Practice for user-to-user services, September 2026, measures ICU C9 and ICU C14) is only for services at *high* risk that also have more than 700,000 monthly UK users or are file-sharing services, or for large services at medium or high risk. SanghaCircle is small and rated low. Check again if the site grows a lot or the rating rises |
 | Keep a record of reports and what was done about them | Done (reports are kept in the database with their outcome) |
 | Review this assessment yearly and before big changes | To do: next review 13 November 2027 |
 
