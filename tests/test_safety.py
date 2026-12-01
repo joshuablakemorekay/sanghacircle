@@ -26,9 +26,18 @@ def switch_to(client, user):
 def test_live_site_uses_secure_cookies(monkeypatch):
     from app import create_app
     monkeypatch.setenv("RENDER", "true")
+    monkeypatch.setenv("SECRET_KEY", "a-real-secret")
     live = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:"})
     assert live.config["SESSION_COOKIE_SECURE"] and live.config["REMEMBER_COOKIE_SECURE"]
     assert live.config["REMEMBER_COOKIE_DURATION"].days == 30
+
+
+def test_live_site_refuses_to_start_without_a_secret_key(monkeypatch):
+    from app import create_app
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    with pytest.raises(RuntimeError, match="SECRET_KEY"):
+        create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:"})
 
 
 # ---------- Terms of use ----------
