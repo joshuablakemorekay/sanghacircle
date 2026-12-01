@@ -1,6 +1,6 @@
 # Record of processing: SanghaCircle
 
-**Status:** DRAFT for Joshua Kay to check and sign off. Drafted 13 November 2026, updated 30 November and 1 December 2026. Update it whenever what's collected, who handles it, or how long it's kept changes.
+**Status:** Signed off by Joshua Kay on 1 December 2026. Drafted 13 November 2026, updated 30 November and 1 December 2026. Update it whenever what's collected, who handles it, or how long it's kept changes.
 
 UK GDPR (Article 30) asks organisations to keep a written record of the personal data they process. Small organisations are mostly exempt, but not when they regularly process special category data, as SanghaCircle does (religious belief). This is that record.
 
@@ -57,4 +57,4 @@ Encrypted connections (https); hashed passwords; secure login cookies; limits on
 
 ---
 
-Checked and agreed by: ______________________ (Joshua Kay)  Date: ____________
+Checked and agreed by: **Joshua Kay**  Date: **1 December 2026**

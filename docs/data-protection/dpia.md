@@ -1,6 +1,6 @@
 # Data protection impact assessment (DPIA): SanghaCircle
 
-**Status:** DRAFT for Joshua Kay to check and sign off. Drafted 13 November 2026, updated 30 November and 1 December 2026.
+**Status:** Signed off by Joshua Kay on 1 December 2026. Drafted 13 November 2026, updated 30 November and 1 December 2026.
 **Covers:** the pilot at one temple (about 10–30 members), then adding temples one at a time, and SanghaCircle as it stands today (including temple admins and monastic confirmation, added 30 November 2026, and profile pictures and cover photos, added 1 December 2026).
 **Next review:** before opening to a second temple, before any big new feature (for example photos in posts or messages), and at least once a year. Next date: **13 November 2027**.
 
@@ -114,17 +114,17 @@ Likelihood: *remote*, *possible* or *probable*. Severity: *minimal*, *significan
 
 | # | Measures | Effect | Remaining risk | Approved? |
 |---|---|---|---|---|
-| 1 | Encrypted connections (https) everywhere; passwords stored hashed; database reachable only through the website's connection string, kept in Render's secret settings; nothing visible without logging in; login cookies marked secure (https only) and "remember me" limited to 30 days. **Plan:** breach response, see below | Reduced | Low | ☐ |
-| 2 | Login and reset attempts limited; password reset links expire in 30 minutes and work once; a new password signs out every other device; owners are emailed when their password changes. **Possible later:** two-step login | Reduced | Low | ☐ |
-| 3 | Joining only by invite or admin approval; reporting; blocking; terms forbid impersonation and false appeals; monastics shown as "not yet confirmed" until a site admin or their temple's admin confirms them (since 30 November 2026). Temple admins see only their own temple's applicants (name and role, not email) | Reduced | Low | ☐ |
-| 4 | Every post has a choice of "everyone" or "only my circle"; monastics-only groups; members can delete posts at any time. **Pilot guide** reminds people to choose who sees each post | Reduced | Low | ☐ |
-| 5 | Messages aren't shown in any admin page. The privacy policy promises the database is only looked at for serious safety concerns or legal requirements. This promise is made and kept by Joshua Kay personally | Reduced | Low | ☐ |
-| 6 | Nothing is visible outside the site; terms ban sharing other people's private information; reporting and removal | Reduced | Low | ☐ |
-| 7 | 18+ tick box; admins refuse anyone who seems under 18; underage accounts reported are suspended and deleted (see the children's access assessment) | Reduced | Low | ☐ |
-| 8 | Admins are emailed about every join request and report; terms promise a reply within 2 days for reports and 14 days for complaints. Since 30 November 2026, each temple's own admins approve its join requests and confirm its monastics. Reports still go to site admins | Reduced | Low | ☐ |
-| 9 | Account deletion removes everything at once; backups and logs expire on the providers' short cycles; the privacy policy explains this | Accepted | Low | ☐ |
-| 10 | EU hosting for the database and website; processors bound by data processing agreements; explained in the privacy policy | Accepted | Low | ☐ |
-| 11 | Hidden location and other phone details are stripped from every upload; photos are only visible to logged-in members, and hidden from anyone the member has blocked; terms ban sharing photos of others without permission; photos can be reported, admins can remove them, and they are deleted with the account (since 1 December 2026) | Reduced | Low | ☐ |
+| 1 | Encrypted connections (https) everywhere; passwords stored hashed; database reachable only through the website's connection string, kept in Render's secret settings; nothing visible without logging in; login cookies marked secure (https only) and "remember me" limited to 30 days. **Plan:** breach response, see below | Reduced | Low | ☑ |
+| 2 | Login and reset attempts limited; password reset links expire in 30 minutes and work once; a new password signs out every other device; owners are emailed when their password changes. **Possible later:** two-step login | Reduced | Low | ☑ |
+| 3 | Joining only by invite or admin approval; reporting; blocking; terms forbid impersonation and false appeals; monastics shown as "not yet confirmed" until a site admin or their temple's admin confirms them (since 30 November 2026). Temple admins see only their own temple's applicants (name and role, not email) | Reduced | Low | ☑ |
+| 4 | Every post has a choice of "everyone" or "only my circle"; monastics-only groups; members can delete posts at any time. **Pilot guide** reminds people to choose who sees each post | Reduced | Low | ☑ |
+| 5 | Messages aren't shown in any admin page. The privacy policy promises the database is only looked at for serious safety concerns or legal requirements. This promise is made and kept by Joshua Kay personally | Reduced | Low | ☑ |
+| 6 | Nothing is visible outside the site; terms ban sharing other people's private information; reporting and removal | Reduced | Low | ☑ |
+| 7 | 18+ tick box; admins refuse anyone who seems under 18; underage accounts reported are suspended and deleted (see the children's access assessment) | Reduced | Low | ☑ |
+| 8 | Admins are emailed about every join request and report; terms promise a reply within 2 days for reports and 14 days for complaints. Since 30 November 2026, each temple's own admins approve its join requests and confirm its monastics. Reports still go to site admins | Reduced | Low | ☑ |
+| 9 | Account deletion removes everything at once; backups and logs expire on the providers' short cycles; the privacy policy explains this | Accepted | Low | ☑ |
+| 10 | EU hosting for the database and website; processors bound by data processing agreements; explained in the privacy policy | Accepted | Low | ☑ |
+| 11 | Hidden location and other phone details are stripped from every upload; photos are only visible to logged-in members, and hidden from anyone the member has blocked; terms ban sharing photos of others without permission; photos can be reported, admins can remove them, and they are deleted with the account (since 1 December 2026) | Reduced | Low | ☑ |
 
 ### If there's ever a data breach
 
@@ -140,9 +140,9 @@ Likelihood: *remote*, *possible* or *probable*. Severity: *minimal*, *significan
 
 | Item | Name / date | Notes |
 |---|---|---|
-| Measures approved by | | Joshua Kay, as the person responsible (data controller) |
-| Residual risks approved by | | No high risks remain, so the ICO doesn't need to be consulted before starting |
+| Measures approved by | Joshua Kay, 1 December 2026 | Joshua Kay, as the person responsible (data controller) |
+| Residual risks approved by | Joshua Kay, 1 December 2026 | No high risks remain, so the ICO doesn't need to be consulted before starting |
 | Data protection officer advice | Not applicable | A one-person organisation like this isn't required to have one |
-| Summary | | Low overall once the measures are in place. Checking who is ordained is now built in (30 November 2026) |
+| Summary | Joshua Kay, 1 December 2026 | Low overall once the measures are in place. Checking who is ordained is now built in (30 November 2026), and profile photos were assessed before sign-off (1 December 2026) |
 
-Checked and agreed by: ______________________ (Joshua Kay)  Date: ____________
+Checked and agreed by: **Joshua Kay**  Date: **1 December 2026**
