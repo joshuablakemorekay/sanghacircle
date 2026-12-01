@@ -1,6 +1,6 @@
 # Record of processing: SanghaCircle
 
-**Status:** DRAFT for Joshua Kay to check and sign off. Drafted 13 November 2026. Update it whenever what's collected, who handles it, or how long it's kept changes.
+**Status:** DRAFT for Joshua Kay to check and sign off. Drafted 13 November 2026, updated 30 November and 1 December 2026. Update it whenever what's collected, who handles it, or how long it's kept changes.
 
 UK GDPR (Article 30) asks organisations to keep a written record of the personal data they process. Small organisations are mostly exempt, but not when they regularly process special category data, as SanghaCircle does (religious belief). This is that record.
 
@@ -22,7 +22,7 @@ UK GDPR (Article 30) asks organisations to keep a written record of the personal
 | Purpose | People | Data | Lawful basis | Special category condition |
 |---|---|---|---|---|
 | Running member accounts | Members, and people asking to join | Name, email, hashed password, role, account status, consent time | Contract | None |
-| Profiles and the community (posts, comments, reactions, groups, events, circles) | Members | Profile details (role, tradition, monastery, location, vassa, bio) and content they share | Contract | **Explicit consent** (Art. 9(2)(a)) for religious belief |
+| Profiles and the community (posts, comments, reactions, groups, events, circles) | Members | Profile details (role, tradition, monastery, location, vassa, bio, optional profile picture and cover photo) and content they share | Contract | **Explicit consent** (Art. 9(2)(a)) for religious belief |
 | Private messages | Members | Message text, sender, recipient, time, read status | Contract | Explicit consent, where messages reveal religion or other special category data |
 | Safety and moderation | Members, and people they report | Reports, reasons, outcomes, blocks, suspensions, whether a monastic has been confirmed | Legitimate interests (keeping members safe) | Explicit consent covers religion; reports aren't intended to collect other special category data |
 | Account emails | Members and admins | Name, email, email text | Contract | None |

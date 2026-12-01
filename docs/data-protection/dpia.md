@@ -1,8 +1,8 @@
 # Data protection impact assessment (DPIA): SanghaCircle
 
-**Status:** DRAFT for Joshua Kay to check and sign off. Drafted 13 November 2026.
-**Covers:** the pilot at one temple (about 10–30 members), and SanghaCircle as it stands today.
-**Next review:** before opening to a second temple, before any big new feature (for example photo uploads), and at least once a year. Next date: **13 November 2027**.
+**Status:** DRAFT for Joshua Kay to check and sign off. Drafted 13 November 2026, updated 30 November and 1 December 2026.
+**Covers:** the pilot at one temple (about 10–30 members), then adding temples one at a time, and SanghaCircle as it stands today (including temple admins and monastic confirmation, added 30 November 2026, and profile pictures and cover photos, added 1 December 2026).
+**Next review:** before opening to a second temple, before any big new feature (for example photos in posts or messages), and at least once a year. Next date: **13 November 2027**.
 
 A DPIA is a written check of the risks to people's privacy before you start using their information, and what you'll do about those risks. UK GDPR requires one when processing is likely to be high risk. SanghaCircle holds information that shows people's religion, a "special category" of extra-sensitive data, some members may be vulnerable, and it holds private messages. So a DPIA is the right thing to do before real members join.
 
@@ -25,7 +25,7 @@ A DPIA is a written check of the risks to people's privacy before you start usin
 
 | | |
 |---|---|
-| **How it's collected** | Members type it in themselves: at sign-up, on their profile, and when they post, comment, react, message, join groups, RSVP to events, report or block |
+| **How it's collected** | Members type it in themselves: at sign-up, on their profile (including an optional profile picture and cover photo), and when they post, comment, react, message, join groups, RSVP to events, report or block |
 | **Where it's stored** | A Postgres database run by Neon, in Frankfurt (EU) |
 | **Who uses it** | Members see each other's profiles and the posts they're allowed to see. The admin (Joshua Kay) approves members and handles reports |
 | **Emails** | Sent through Resend: password reset links, password-changed notices, approval welcomes, and alerts to admins |
@@ -37,7 +37,7 @@ A DPIA is a written check of the risks to people's privacy before you start usin
 | Kind of data | Examples | Special category? |
 |---|---|---|
 | Account | Name, email address, hashed password | No |
-| Profile | Role (monk, nun, novice, lay person, friend), tradition, home monastery, location, vassa (years ordained), bio. All optional except name and role | **Yes: religious belief** |
+| Profile | Role (monk, nun, novice, lay person, friend), tradition, home monastery, location, vassa (years ordained), bio, profile picture, cover photo. All optional except name and role. A photo can show religion too, for example someone in robes | **Yes: religious belief** |
 | Content | Posts, comments, reactions, events, RSVPs, group memberships | Can be: religion always; sometimes health or other personal matters people choose to share |
 | Private messages | One-to-one messages between people in each other's circle | Can be, as above |
 | Connections and blocks | Who is in whose circle, requests, who has blocked whom | Indirectly |
@@ -79,7 +79,7 @@ To give members a private place to keep in touch with their temple and the wider
 |---|---|
 | **Lawful basis** | *Contract* for running accounts and the service. *Legitimate interests* for safety and moderation. *Explicit consent* (UK GDPR Article 9(2)(a)) for the religious information, given by a separate tick box at sign-up and recorded with the time |
 | **Can consent be withdrawn?** | Yes, at any time, by deleting the account (self-service) or emailing |
-| **Is all the data needed?** | Only name, email, password and role are required. Tradition, monastery, location, vassa and bio are optional. No date of birth, phone number, address or photos are collected |
+| **Is all the data needed?** | Only name, email, password and role are required. Tradition, monastery, location, vassa, bio, profile picture and cover photo are optional. Photos are shrunk to the size the page shows and the hidden details phones add (such as the GPS location where the photo was taken) are removed before saving. No date of birth, phone number or address is collected. Photos are only shown to people, never used to recognise faces or check identity |
 | **Is it accurate?** | Members can edit their own profile at any time |
 | **Kept only as long as needed?** | Yes: kept while the account is open, removed on deletion |
 | **Are people told?** | A plain-English privacy policy (`/privacy`) and terms of use (`/terms`), both linked from sign-up and every page |
@@ -106,6 +106,7 @@ Likelihood: *remote*, *possible* or *probable*. Severity: *minimal*, *significan
 | 8 | **Requests and reports go unanswered** because one person runs everything | Possible | Minimal | Low |
 | 9 | **Data kept after deletion** in backups or logs | Possible | Minimal | Low |
 | 10 | **Data handled in the US** by the service providers | Possible | Minimal | Low |
+| 11 | **A photo reveals more than intended**, such as where someone lives through hidden location data, or a picture of another person used without their permission | Possible | Significant | Medium |
 
 ---
 
@@ -120,9 +121,10 @@ Likelihood: *remote*, *possible* or *probable*. Severity: *minimal*, *significan
 | 5 | Messages aren't shown in any admin page. The privacy policy promises the database is only looked at for serious safety concerns or legal requirements. This promise is made and kept by Joshua Kay personally | Reduced | Low | ☐ |
 | 6 | Nothing is visible outside the site; terms ban sharing other people's private information; reporting and removal | Reduced | Low | ☐ |
 | 7 | 18+ tick box; admins refuse anyone who seems under 18; underage accounts reported are suspended and deleted (see the children's access assessment) | Reduced | Low | ☐ |
-| 8 | Admins are emailed about every join request and report; terms promise a reply within 2 days for reports and 14 days for complaints. **Before a second temple:** temple admins share the load | Reduced | Low | ☐ |
+| 8 | Admins are emailed about every join request and report; terms promise a reply within 2 days for reports and 14 days for complaints. Since 30 November 2026, each temple's own admins approve its join requests and confirm its monastics. Reports still go to site admins | Reduced | Low | ☐ |
 | 9 | Account deletion removes everything at once; backups and logs expire on the providers' short cycles; the privacy policy explains this | Accepted | Low | ☐ |
 | 10 | EU hosting for the database and website; processors bound by data processing agreements; explained in the privacy policy | Accepted | Low | ☐ |
+| 11 | Hidden location and other phone details are stripped from every upload; photos are only visible to logged-in members, and hidden from anyone the member has blocked; terms ban sharing photos of others without permission; photos can be reported, admins can remove them, and they are deleted with the account (since 1 December 2026) | Reduced | Low | ☐ |
 
 ### If there's ever a data breach
 
@@ -141,6 +143,6 @@ Likelihood: *remote*, *possible* or *probable*. Severity: *minimal*, *significan
 | Measures approved by | | Joshua Kay, as the person responsible (data controller) |
 | Residual risks approved by | | No high risks remain, so the ICO doesn't need to be consulted before starting |
 | Data protection officer advice | Not applicable | A one-person organisation like this isn't required to have one |
-| Summary | | Low overall once the measures are in place. The main open item is checking who is ordained before the site spreads beyond one temple |
+| Summary | | Low overall once the measures are in place. Checking who is ordained is now built in (30 November 2026) |
 
 Checked and agreed by: ______________________ (Joshua Kay)  Date: ____________

@@ -1,6 +1,6 @@
 # Children's access assessment: SanghaCircle
 
-**Status:** DRAFT for Joshua Kay to check and sign off. Drafted 13 November 2026.
+**Status:** DRAFT for Joshua Kay to check and sign off. Drafted 13 November 2026, updated 30 November and 1 December 2026.
 **Next review:** at least once a year (next: **13 November 2027**), and straight away if there's evidence that children are using the site.
 
 Under the UK Online Safety Act 2023, every user-to-user service has to assess whether children (under 18) are likely to use it. If they are, it must also do a children's risk assessment and follow the extra child-safety duties. This record follows Ofcom's two stages.
@@ -31,7 +31,7 @@ It's met if **either**:
 |---|---|
 | Are there any known child users? | No. Pre-launch, a handful of adult members, all known personally |
 | Who is it designed for? | Adults: monks, nuns and adult lay supporters. The terms and the sign-up box both say 18+ |
-| Does the content appeal to children? | No. Monastery news, Dhamma discussion, temple events and retreats. No games, no images or video, no trends, no influencers |
+| Does the content appeal to children? | No. Monastery news, Dhamma discussion, temple events and retreats. No games, no video, no trends, no influencers. The only images are members' own profile pictures and cover photos (since 1 December 2026) |
 | How do people join? | Only with an invite code from a monastery or member, or after an admin approves them. Nobody can browse in without one of these |
 | Is it advertised to children? | No. Spread through temples, aimed at their adult communities |
 | Anything that could draw children? | Some temple communities include teenagers (for example young novices or Dhamma school pupils). This is the main reason to keep watching |
