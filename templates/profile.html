@@ -17,9 +17,9 @@
 {% else %}
 <section class="narrow">
   <div class="card profile-head">
-    <div class="cover role-{{ person.role }}"></div>
+    <div class="cover role-{{ person.role }}">{% if person.cover_id %}<img src="{{ url_for('main.photo', photo_id=person.cover_id) }}" alt="">{% endif %}</div>
     <div class="profile-id">
-      <span class="avatar xl role-{{ person.role }}">{{ person.initials }}</span>
+      {{ ui.avatar(person, "xl") }}
       <div>
         <h1>{{ person.display_name }}</h1>
         <p class="muted">
@@ -64,6 +64,12 @@
           </form>
         {% endif %}
         {% if current_user.is_admin and person.status == 'active' %}
+          {% if person.avatar_id or person.cover_id %}
+          <form method="post" action="{{ url_for('admin.user_action', user_id=person.id, action='clear_photos') }}" class="inline">
+            {{ ui.csrf() }}<input type="hidden" name="next" value="{{ url_for('main.profile', user_id=person.id) }}">
+            <button class="btn ghost">Remove their photos</button>
+          </form>
+          {% endif %}
           <form method="post" action="{{ url_for('admin.user_action', user_id=person.id, action='suspend') }}" class="inline">
             {{ ui.csrf() }}<button class="btn ghost danger">Suspend</button>
           </form>

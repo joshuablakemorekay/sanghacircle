@@ -1,3 +1,4 @@
+{% import "_macros.html" as ui with context -%}
 <!doctype html>
 <html lang="en">
 <head>
@@ -25,7 +26,7 @@
         <a href="{{ url_for('main.notifications') }}" class="{{ 'on' if ep == 'main.notifications' }}" aria-label="Notifications">🔔{% if unread_notes %}<span class="badge">{{ unread_notes }}</span>{% endif %}</a>
         {% if current_user.is_admin %}<a href="{{ url_for('admin.index') }}" class="{{ 'on' if ep.startswith('admin.') }}">Admin</a>
         {% else %}{% for temple in current_user.managed_temples()[:1] %}<a href="{{ url_for('groups.manage', slug=temple.slug) }}" class="{{ 'on' if ep == 'groups.manage' }}">My temple</a>{% endfor %}{% endif %}
-        <a href="{{ url_for('main.profile', user_id=current_user.id) }}" class="me" title="Your profile"><span class="avatar sm role-{{ current_user.role }}">{{ current_user.initials }}</span></a>
+        <a href="{{ url_for('main.profile', user_id=current_user.id) }}" class="me" title="Your profile">{{ ui.avatar(current_user, "sm") }}</a>
         <form action="{{ url_for('auth.logout') }}" method="post" class="inline">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="link">Log out</button>

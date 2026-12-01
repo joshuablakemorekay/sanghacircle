@@ -104,6 +104,11 @@ class User(UserMixin, db.Model):
     # as one (badge, monastics-only groups) once an admin or their temple's admin
     # has confirmed it. This stops people pretending to be monastics.
     monastic_confirmed = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+    # Which Photo rows are their profile picture and cover photo (blank = none).
+    # Kept here so showing an avatar never needs an extra query. A new upload
+    # gets a new id, so browsers can keep each picture cached forever.
+    avatar_id = db.Column(db.Integer)
+    cover_id = db.Column(db.Integer)
 
     memberships = db.relationship("GroupMember", back_populates="user", cascade="all, delete-orphan")
     # No database-level foreign key here: user and group already point at each
@@ -445,7 +450,7 @@ def erase_user(user):
                           (Notification, "user_id"), (Notification, "actor_id"),
                           (Connection, "requester_id"), (Connection, "addressee_id"),
                           (Block, "blocker_id"), (Block, "blocked_id"),
-                          (GroupMember, "user_id"), (Report, "reporter_id")):
+                          (GroupMember, "user_id"), (Report, "reporter_id"), (Photo, "user_id")):
         model.query.filter(getattr(model, column) == uid).delete(synchronize_session=False)
     for event in Event.query.filter_by(created_by=uid).all():
         db.session.delete(event)
@@ -453,6 +458,27 @@ def erase_user(user):
     InviteCode.query.filter_by(created_by=uid).update({"created_by": None})
     Report.query.filter_by(target_type="user", target_id=uid).delete()
     db.session.delete(user)
+
+
+class Photo(db.Model):
+    """A member's profile picture or cover photo, already shrunk to a small JPEG.
+
+    Kept in the database because Render's free plan forgets uploaded files
+    whenever the app restarts.
+    """
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    kind = db.Column(db.String(10), nullable=False)  # avatar or cover
+    data = db.Column(db.LargeBinary, nullable=False)
+    created_at = db.Column(db.DateTime, default=now)
+
+
+def clear_photo(user, kind):
+    """Remove a member's avatar or cover photo, if they have one."""
+    column = f"{kind}_id"
+    if getattr(user, column):
+        Photo.query.filter_by(id=getattr(user, column)).delete()
+        setattr(user, column, None)
 
 
 class InviteCode(db.Model):

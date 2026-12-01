@@ -7,7 +7,7 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 import accounts
-from models import (MONASTIC_ROLES, Comment, Event, Group, InviteCode, Post, Report, User,
+from models import (MONASTIC_ROLES, clear_photo, Comment, Event, Group, InviteCode, Post, Report, User,
                     approved_monasteries, db, erase_user, notify, set_home_monastery)
 from routes import admin_required, clean
 
@@ -73,6 +73,11 @@ def user_action(user_id, action):
         confirm_monastic(user)
     elif action == "unconfirm":
         user.monastic_confirmed = False
+    elif action == "clear_photos":
+        # For a reported picture: removes both, and the member can add new ones.
+        clear_photo(user, "avatar")
+        clear_photo(user, "cover")
+        flash("Their photos have been removed.", "success")
     elif action == "suspend":
         user.status = "suspended"
     elif action == "reject" and user.status == "pending":

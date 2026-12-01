@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
 {% block title %}Notifications · SanghaCircle{% endblock %}
 {% block content %}
 <section class="narrow">
@@ -6,7 +7,7 @@
   <div class="card">
     {% for n in notes %}
     <a class="note {{ 'unread' if n.id in unread_ids }}" href="{{ n.link }}">
-      {% if n.actor %}<span class="avatar sm role-{{ n.actor.role }}">{{ n.actor.initials }}</span>{% else %}<span class="avatar sm">☸</span>{% endif %}
+      {% if n.actor %}{{ ui.avatar(n.actor, "sm") }}{% else %}<span class="avatar sm">☸</span>{% endif %}
       <span>{{ n.text }}<br><small class="muted">{{ n.created_at|time_ago }}</small></span>
     </a>
     {% else %}

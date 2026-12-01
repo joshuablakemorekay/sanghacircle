@@ -124,6 +124,7 @@ textarea { width: 100%; resize: vertical; }
 .avatar.xs { width: 1.8rem; height: 1.8rem; font-size: 0.7rem; }
 .avatar.sm { width: 2rem; height: 2rem; font-size: 0.75rem; }
 .avatar.xl { width: 5.5rem; height: 5.5rem; font-size: 1.8rem; border: 4px solid var(--card); }
+img.avatar { object-fit: cover; background: var(--muted); }
 .role-monk, .role-novice { background: var(--saffron); }
 .role-nun { background: #8a6d3b; }
 .role-laywoman, .role-layman { background: #5b7a8c; }
@@ -163,7 +164,11 @@ textarea { width: 100%; resize: vertical; }
 /* ---------- Profiles and groups ---------- */
 .profile-head, .group-head { padding: 0; overflow: hidden; }
 .profile-head > *:not(.cover), .group-head > *:not(.cover) { margin-left: 1rem; margin-right: 1rem; }
-.cover { height: 120px; background: linear-gradient(120deg, var(--saffron), var(--maroon)); margin-bottom: 0.8rem; }
+.cover { height: 120px; background: linear-gradient(120deg, var(--saffron), var(--maroon)); margin-bottom: 0.8rem; overflow: hidden; }
+.cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-row { display: grid; gap: 0.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.photo-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.cover-preview { border-radius: 8px; margin: 0; }
 .cover.role-laywoman, .cover.role-layman { background: linear-gradient(120deg, #5b7a8c, #2f4a59); }
 .cover.role-friend, .cover.kind-interest { background: linear-gradient(120deg, #6d8f5a, var(--green)); }
 .cover.role-nun { background: linear-gradient(120deg, #b08d57, #6b4f2a); }
