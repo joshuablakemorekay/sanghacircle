@@ -76,17 +76,24 @@ def convert(md):
             out.append(f"<blockquote>{inline(' '.join(quote))}</blockquote>")
         elif re.match(r"^\s*([-*]|\d+\.)\s", line):
             ordered = bool(re.match(r"^\s*\d+\.", line))
-            items = []
+            items = []  # [text, [sub-items]]: an indented "-" line belongs to the item above it
             while i < len(lines) and (re.match(r"^\s*([-*]|\d+\.)\s", lines[i])
                                       or (lines[i].startswith("  ") and lines[i].strip())):
                 text = re.sub(r"^\s*([-*]|\d+\.)\s", "", lines[i]).strip()
-                if re.match(r"^\s*([-*]|\d+\.)\s", lines[i]):
-                    items.append(text)
+                marker = re.match(r"^\s*([-*]|\d+\.)\s", lines[i])
+                if marker and lines[i].startswith(" ") and items:
+                    items[-1][1].append(text)
+                elif marker:
+                    items.append([text, []])
+                elif items[-1][1]:
+                    items[-1][1][-1] += " " + text
                 else:
-                    items[-1] += " " + text
+                    items[-1][0] += " " + text
                 i += 1
             tag = "ol" if ordered else "ul"
-            out.append(f"<{tag}>" + "".join(f"<li>{inline(x)}</li>" for x in items) + f"</{tag}>")
+            out.append(f"<{tag}>" + "".join(
+                f"<li>{inline(x)}" + ("<ul>" + "".join(f"<li>{inline(y)}</li>" for y in subs) + "</ul>"
+                                      if subs else "") + "</li>" for x, subs in items) + f"</{tag}>")
         else:
             para = []
             while i < len(lines) and lines[i].strip() and not re.match(r"^(#|\||>|---$|\s*([-*]|\d+\.)\s)", lines[i]):
