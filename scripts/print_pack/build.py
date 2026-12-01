@@ -3,6 +3,7 @@
   - SanghaCircle Pilot Launch Pack (<date>).pdf    nine parts, everything for the pilot
   - SanghaCircle - What I Need To Do (<date>).pdf  the one-page to-do sheet
   - SanghaCircle Legal Papers to Sign (<date>).pdf the four papers with signature boxes
+    (or "Legal Papers (signed <date>).pdf", with names and dates filled in, once all four are signed off)
 
 How it works: the repo's Markdown docs are turned into HTML, and Chrome (which is
 already installed) prints that HTML to PDF. Nothing to pip install.
@@ -63,10 +64,11 @@ def main():
         terms_page = reply.read().decode("utf-8")
     ico_text = Path(args.ico_note).read_text(encoding="utf-8")
 
+    legal_name, legal_page = build_legal(REPO)  # named by its signing date once signed
     pages = {
         f"SanghaCircle Pilot Launch Pack ({DATE}).pdf": build_pack(REPO, terms_page, ico_text),
         f"SanghaCircle - What I Need To Do ({DATE}).pdf": build_sheet(),
-        f"SanghaCircle Legal Papers to Sign ({DATE}).pdf": build_legal(REPO),
+        legal_name or f"SanghaCircle Legal Papers to Sign ({DATE}).pdf": legal_page,
     }
     browser = find_browser()
     with tempfile.TemporaryDirectory() as tmp:
