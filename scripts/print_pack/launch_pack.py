@@ -37,7 +37,7 @@ Live at **sanghacircle.onrender.com**, invite-only, with profiles, a feed, circl
 |---|---|---|---|
 | 5 | Test every feature on my phone | Josh | **Done** 30 November 2026 |
 | 6 | Make the temple's invite code: Groups → Wat Mahathat UK → **Look after this temple** → about 30 uses. Write it on the join guide (Part 8) | Josh | To do |
-| 7 | Start a "SanghaCircle feedback" group so people can say what's confusing or broken | Josh | To do |
+| 7 | Start a "SanghaCircle feedback" group so people can say what's confusing or broken | Josh | **Done** 1 December 2026 |
 | 8 | When the abbot or a trusted helper has joined, press **Make admin** next to them on the temple's page and give them Part 9 | Josh | To do |
 | 9 | Warn people the first visit can take up to a minute (the free hosting sleeps) | In the guide | **Done** |
 
@@ -175,8 +175,8 @@ SHEET_STEPS = [
     ("Make the temple's invite code", "Groups → Wat Mahathat UK → <b>Look after this temple</b>. Make a code "
      "with about 30 uses. Everyone who uses it gets the temple as their home. Write it on the join guide "
      "(Part 8).", False),
-    ("Start a feedback group", "Groups, then Start a group, called \"SanghaCircle feedback\", so people can "
-     "say what's broken or confusing.", False),
+    ("Start a feedback group", "Done on 1 December 2026: \"SanghaCircle feedback\" is under Groups, ready "
+     "for people to say what's broken or confusing.", True),
     ("Invite 10 to 30 people", "Monks, nuns and a few trusted lay supporters. Give them the join guide. "
      "After about 4 weeks, see if people kept using it.", False),
     ("Pick a temple admin", "When the abbot or a trusted helper has joined, press <b>Make admin</b> next to "
