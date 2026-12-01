@@ -13,6 +13,9 @@ DOCS = [
     ("docs/data-protection/dpia.md", "Paper 4 of 4"),
 ]
 SIGN_LINE = "Checked and agreed by: ______________________ (Joshua Kay)  Date: ____________"
+# Once a paper is signed off, its last line becomes this, with the name and date filled in.
+SIGNED_LINE = re.compile(r"Checked and agreed by: \*\*(.+?)\*\*\s+Date: \*\*(.+?)\*\*")
+SIGNED_STATUS = re.compile(r"^\*\*Status:\*\* Signed off by (.+?) on (.+?)\.", re.MULTILINE)
 
 
 def inline(text):
@@ -39,6 +42,12 @@ def convert(md):
             out.append('<div class="sign"><div><span>Checked and agreed by</span><span class="line"></span>'
                        '<small>Joshua Kay</small></div><div><span>Date</span><span class="line short"></span>'
                        '</div></div>')
+            i += 1
+        elif SIGNED_LINE.fullmatch(line.strip()):
+            name, date = SIGNED_LINE.fullmatch(line.strip()).groups()
+            out.append(f'<div class="sign signed"><div><span>Checked and agreed by</span>'
+                       f'<span class="filled">{html.escape(name)}</span></div><div><span>Date</span>'
+                       f'<span class="filled">{html.escape(date)}</span></div></div>')
             i += 1
         elif line.startswith("#"):
             level = len(line) - len(line.lstrip("#"))
@@ -110,6 +119,7 @@ hr { border: 0; border-top: 1px solid #ccc; margin: 12pt 0; }
 .sign span:first-child { font-weight: bold; font-family: Arial, sans-serif; font-size: 9.5pt; }
 .sign .line { border-bottom: 1px solid #000; height: 30pt; }
 .sign small { color: #555; margin-top: 2pt; }
+.sign .filled { border-bottom: 1px solid #000; padding: 8pt 0 2pt; font-size: 12pt; }
 .cover h1 { font-size: 24pt; margin-top: 40pt; }
 .cover .box { border: 1.5px solid #c98a3a; padding: 12pt 16pt; margin: 16pt 0; background: #faf5ee; }
 .cover ol li { margin-bottom: 8pt; }
@@ -144,11 +154,40 @@ COVER = """
 """
 
 
+SIGNED_COVER = """
+<section class="cover">
+<div class="tag">SanghaCircle</div>
+<h1>Four safety and privacy papers: signed</h1>
+<p>These are the safety and privacy papers SanghaCircle needs before real members join. They say, in short, that the site is <strong>low risk</strong>, that it's <strong>for adults only</strong>, and that <strong>members' information is protected</strong>.</p>
+<p>All four were checked and signed off by <strong>{name}</strong> on <strong>{date}</strong>, after every safety measure they describe was checked against the live site.</p>
+<table>
+<thead><tr><th>Paper</th><th>What it's about</th><th>Signed off</th></tr></thead>
+<tbody>
+<tr><td>1. Children's access assessment</td><td>Is the site likely to be used by children? (Online Safety Act)</td><td>☑ {date}</td></tr>
+<tr><td>2. Illegal content risk assessment</td><td>What harm could happen on the site, and what stops it (Online Safety Act)</td><td>☑ {date}</td></tr>
+<tr><td>3. Record of processing</td><td>What personal information is kept, why, and for how long (UK GDPR)</td><td>☑ {date}</td></tr>
+<tr><td>4. Data protection impact assessment (DPIA)</td><td>The privacy risks of holding members' religion, messages and photos, and how they're reduced (UK GDPR)</td><td>☑ {date}</td></tr>
+</tbody></table>
+<p>Each paper is reviewed at least once a year, and again before any big change to the site.</p>
+<p style="font-size:9pt;color:#555">These were drafted with an AI assistant and are not legal advice. Each paper says which official guidance (Ofcom or the ICO) it follows. This copy replaces the unsigned "Legal Papers to Sign" of 30 November 2026.</p>
+</section>
+"""
+
+
+def signed_off(texts):
+    """(name, date) if every paper says it's signed off by the same person on the same day, else None."""
+    found = {m.groups() if (m := SIGNED_STATUS.search(t)) else None for t in texts}
+    return found.pop() if len(found) == 1 and None not in found else None
+
+
 def build_legal(repo):
+    """Return (file name, HTML): a signed copy once all four are signed off, otherwise papers to sign."""
     repo = Path(repo)
-    body = [COVER]
-    for path, tag in DOCS:
-        md = (repo / path).read_text(encoding="utf-8")
+    texts = [(repo / path).read_text(encoding="utf-8") for path, _ in DOCS]
+    signed = signed_off(texts)
+    body = [SIGNED_COVER.format(name=html.escape(signed[0]), date=html.escape(signed[1])) if signed else COVER]
+    for (_, tag), md in zip(DOCS, texts):
         body.append(f'<section class="doc"><div class="tag">{tag}</div>{convert(md)}</section>')
-    return ("<!doctype html><html><head><meta charset='utf-8'><title>SanghaCircle legal papers</title>"
+    page = ("<!doctype html><html><head><meta charset='utf-8'><title>SanghaCircle legal papers</title>"
             f"<style>{CSS}</style></head><body>{''.join(body)}</body></html>")
+    return (f"SanghaCircle Legal Papers (signed {signed[1]}).pdf" if signed else None), page
