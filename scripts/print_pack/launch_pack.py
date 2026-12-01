@@ -14,7 +14,7 @@ DATE = "1 December 2026"
 PART1 = f"""
 ## Where SanghaCircle is now ({DATE})
 
-Live at **sanghacircle.onrender.com**, invite-only, with profiles, a feed, circles, groups, events, private messages, notifications, search, reporting, blocking, password reset and change, profile pictures and cover photos, email alerts for admins, a privacy policy and terms of use.
+Live at **sanghacircle.smoald.com**, invite-only, with profiles, a feed, circles, groups, events, private messages, notifications, search, reporting, blocking, password reset and change, profile pictures and cover photos, email alerts for admins, a privacy policy and terms of use.
 
 **New since the 13 November pack:** temple admins (each temple looks after its own people), invite codes that belong to a temple, and confirming who is really a monk, nun or novice. The whole site was tested on 30 November 2026, three small bugs were fixed, and I checked the live site on my phone, logged in as the admin (joshua@smoald.com).
 
