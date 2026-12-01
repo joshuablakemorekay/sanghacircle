@@ -1,10 +1,12 @@
-/* SanghaCircle: warm robe colours on a calm, paper-like background. */
+/* SanghaCircle: warm robe colours on a light, Facebook-style background.
+   Always light, even when the device is set to dark mode. */
 :root {
-  --bg: #f6f1e9;
+  color-scheme: light;
+  --bg: #f0f2f5;
   --card: #ffffff;
   --ink: #2b211a;
   --muted: #7a6a5c;
-  --line: #e6dccf;
+  --line: #dddfe2;
   --saffron: #c2671a;
   --saffron-dark: #9a4f10;
   --saffron-soft: #fbeedd;
@@ -13,20 +15,6 @@
   --danger: #b3261e;
   --radius: 12px;
   --shadow: 0 1px 2px rgba(60, 40, 20, 0.08);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1b1612;
-    --card: #26201b;
-    --ink: #f1e8dd;
-    --muted: #b5a493;
-    --line: #3a3029;
-    --saffron: #e08a3c;
-    --saffron-dark: #f0a560;
-    --saffron-soft: #3a2a1c;
-    --maroon: #c77b7b;
-    --shadow: none;
-  }
 }
 
 * { box-sizing: border-box; }
