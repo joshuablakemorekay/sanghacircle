@@ -1,7 +1,7 @@
 # Illegal content risk assessment: SanghaCircle
 
-**Status:** DRAFT for Joshua Kay to check and sign off. Drafted 13 November 2026.
-**Next review:** before any significant change to the site (for example photo uploads, or opening to the public), and at least once a year. Next date: **13 November 2027**.
+**Status:** DRAFT for Joshua Kay to check and sign off. Drafted 13 November 2026, updated 30 November and 1 December 2026.
+**Next review:** before any significant change to the site (for example photos in posts or messages, or opening to the public), and at least once a year. Next date: **13 November 2027**.
 **Person accountable for online safety:** Joshua Kay (site owner and admin).
 
 This record is kept because SanghaCircle is a "user-to-user service" under the UK Online Safety Act 2023: members can post content that other members see. Every such service, however small, has to assess the risk of illegal content and keep a written record. It follows the four steps in Ofcom's risk assessment guidance: understand the harms, assess the risk, decide the measures, and record and review.
@@ -24,14 +24,14 @@ This record is kept because SanghaCircle is a "user-to-user service" under the U
 
 | Feature | On SanghaCircle? | Notes |
 |---|---|---|
-| User profiles | Yes | Name, role (monk, nun, lay person…), tradition, monastery, location, bio |
+| User profiles | Yes | Name, role (monk, nun, lay person…), tradition, monastery, location, bio, and an optional profile picture and cover photo |
 | Finding other users (search, suggestions) | Yes | Only logged-in members can search |
 | Connecting with users ("circle") | Yes | Both people must agree |
 | Direct (private) messaging | Yes | **Only between people in each other's circle**, so no cold messages from strangers |
 | Posting text | Yes | Posts, comments and reactions. Posts can be seen by everyone on the site, or only the poster's circle |
 | Groups | Yes | Monastery, tradition and interest groups; some are "monastics only" |
 | Events | Yes | Text listings with RSVPs |
-| Images, video or file uploads | **No** | Not built |
+| Images, video or file uploads | **Profile photos only** (since 1 December 2026) | Each member can have one profile picture and one cover photo. They're shrunk, have hidden location data removed, and are only shown to logged-in members. No images in posts, comments or messages; no video or files |
 | Livestreaming | **No** | |
 | Anonymous or unverified accounts | **No** | Every member is invited with a code, or approved by an admin |
 | End-to-end encrypted messages | **No** | |
@@ -43,7 +43,7 @@ This record is kept because SanghaCircle is a "user-to-user service" under the U
 - Invite code or admin approval before anyone can see anything.
 - Report option on every post, comment and profile; admins are emailed about every report.
 - Two-way blocking.
-- Admins can remove posts and comments, suspend accounts and erase accounts.
+- Admins can remove posts, comments and a member's photos, suspend accounts and erase accounts.
 - Messages only within your circle.
 - Limits on login, sign-up, password-reset and report attempts, which slow down automated abuse.
 - Terms of use with community guidelines, at `/terms`.
@@ -56,15 +56,15 @@ Ofcom groups illegal content into "priority" kinds. Each is rated **negligible**
 
 | Kind of illegal content | Risk | Why |
 |---|---|---|
-| Terrorism | Negligible | Closed, approved, faith-based community. No images or video to spread propaganda. Text only |
+| Terrorism | Negligible | Closed, approved, faith-based community. No video, and the only images are one profile picture and one cover photo per member, which makes spreading propaganda impractical |
 | Child sexual exploitation and abuse: **grooming** | Low | Adults only, approval by an admin who knows the community. But age is self-declared, private messaging exists, and temples do have young people around them (some novices can be under 18). See section 3 |
-| Child sexual abuse material (images) | Negligible | No image or file uploads |
+| Child sexual abuse material (images) | Low | Raised from negligible on 1 December 2026, when profile photos were added. Still limited: only approved adult members can upload, each can hold just two pictures, they show on the member's own profile under their real name, can be reported, and admins can remove them at once. No images in posts or messages |
 | Child sexual abuse material (links) | Low | Members can paste web addresses into text. Closed membership makes this unlikely |
 | Hate | Low | Members share a faith, but religious and cultural disagreements happen. Posts are seen by many members |
 | Harassment, stalking, threats and abuse | Low | Messaging only within your circle, and blocking, limit it. Could still happen in comments or between people who were connected |
 | Controlling or coercive behaviour | Low | Religious communities can carry a risk of a trusted figure (a teacher or senior member) controlling someone. Private messaging is the main route |
-| Intimate image abuse | Negligible | No image uploads. Links are possible but unlikely |
-| Extreme pornography | Negligible | No image uploads |
+| Intimate image abuse | Low | Raised from negligible on 1 December 2026. A member could use someone else's picture as their profile or cover photo. It would sit on their own named profile, can be reported, and admins can remove it. Links are possible but unlikely |
+| Extreme pornography | Negligible | Only profile pictures, shown on the uploader's own named profile to an approved faith community; reportable and removable |
 | Sexual exploitation of adults | Low | Same trust-based risk as coercive control: someone using spiritual authority to exploit a person |
 | Human trafficking | Negligible | Nothing about the service makes this likely |
 | Unlawful immigration | Negligible | As above |
@@ -74,7 +74,7 @@ Ofcom groups illegal content into "priority" kinds. Each is rated **negligible**
 | Firearms, knives and other weapons | Negligible | No selling features |
 | Encouraging or assisting suicide | Low | People sometimes turn to a spiritual community when struggling. Encouragement is unlikely, but someone at risk may post |
 | Foreign interference | Negligible | |
-| Animal cruelty | Negligible | Contrary to the community's values; no image uploads |
+| Animal cruelty | Negligible | Contrary to the community's values; images are limited to profile photos |
 | Other illegal content (not on the priority list) | Low | Covered by the same reporting and removal process |
 
 **Overall: low risk.** The highest single risk is fraud by people pretending to be monastics or collecting money for temples.
@@ -103,7 +103,9 @@ Ofcom groups illegal content into "priority" kinds. Each is rated **negligible**
 | Invite or approval before joining | Done |
 | Messages only within your circle; blocking | Done |
 | **Check monastic status** before showing someone as a monk or nun | **Done** (30 November 2026). Unconfirmed monastics are labelled "not yet confirmed"; a site admin or the person's temple admin confirms them; changing role needs a fresh check |
-| **Temple admins** so reports and approvals aren't left to one person | **To do.** Planned with the temple-by-temple rollout |
+| **Temple admins** so reports and approvals aren't left to one person | **Partly done** (30 November 2026). Temple admins approve their own temple's join requests and confirm its monastics. Reports still go to the site admin only |
+| **Profile photos** (added 1 December 2026): members-only, hidden location data removed, reportable through the profile's report option, and admins can remove a member's photos with one button | Done |
+| Check whether any of Ofcom's measures for services that allow images (such as matching uploads against lists of known abuse images) apply to a service this size | To do (Joshua Kay) |
 | Keep a record of reports and what was done about them | Done (reports are kept in the database with their outcome) |
 | Review this assessment yearly and before big changes | To do: next review 13 November 2027 |
 
@@ -112,7 +114,7 @@ Ofcom groups illegal content into "priority" kinds. Each is rated **negligible**
 ## 5. When this must be redone
 
 Redo this assessment **before** any of these:
-- adding photo, video or file uploads (this raises the risk of child abuse imagery and intimate image abuse a lot);
+- adding photos to posts or messages, or video or file uploads (this raises the risk of child abuse imagery and intimate image abuse a lot). Profile photos were added on 1 December 2026 and are assessed above;
 - opening sign-up to the public without approval;
 - letting under-18s join;
 - adding payments, donations or a marketplace;
