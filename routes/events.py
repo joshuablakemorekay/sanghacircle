@@ -5,6 +5,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 from flask_login import current_user, login_required
 
 from models import EVENT_KINDS, RSVP, Event, Group, db, now, notify
+import drafts
 from routes import clean
 
 bp = Blueprint("events", __name__, url_prefix="/events")
@@ -86,7 +87,13 @@ def get_visible_event(event_id):
 @bp.route("/<int:event_id>")
 @login_required
 def view(event_id):
-    return render_template("event.html", event=get_visible_event(event_id))
+    event = get_visible_event(event_id)
+    thank_url = None
+    if drafts.can_thank(current_user, event):
+        group = drafts.thank_page_group(current_user, event)
+        thank_url = (url_for("groups.view", slug=group.slug, thank=event.id) if group
+                     else url_for("main.feed", thank=event.id))
+    return render_template("event.html", event=event, thank_url=thank_url)
 
 
 @bp.route("/<int:event_id>/rsvp", methods=["POST"])

@@ -29,6 +29,10 @@
     {% endif %}
     {% endif %}
 
+    {% if thank_url %}
+    <p><a class="btn" href="{{ thank_url }}">Thank the helpers</a> <small class="muted">Writes a thank-you post you can edit first.</small></p>
+    {% endif %}
+
     {% if event.created_by == current_user.id or current_user.is_admin %}
     <form method="post" action="{{ url_for('events.delete', event_id=event.id) }}" class="inline">{{ ui.csrf() }}<button class="link small danger">Delete</button></form>
     {% endif %}

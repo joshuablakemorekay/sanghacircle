@@ -13,6 +13,7 @@
     <div class="profile-actions">
       {% if current_user.can_manage(group) and group.kind == 'monastery' and group.approved %}
         <a class="btn" href="{{ url_for('groups.manage', slug=group.slug) }}">Look after this temple</a>
+        {% if group.is_member(current_user) %}<a class="btn ghost" href="{{ url_for('groups.view', slug=group.slug, write='reflection') }}" title="Invite everyone's thoughts on how the community is doing">Start a community reflection</a>{% endif %}
       {% endif %}
       {% if group.is_member(current_user) %}
         <a class="btn ghost" href="{{ url_for('events.new', group_id=group.id) }}">Add an event</a>
@@ -26,7 +27,7 @@
   </div>
 
   {% if can_see %}
-    {% if group.is_member(current_user) %}{{ ui.composer("Share something with " ~ group.name ~ "…", group=group) }}{% endif %}
+    {% if group.is_member(current_user) %}{{ ui.composer("Share something with " ~ group.name ~ "…", group=group, text=draft) }}{% endif %}
     {% for post in posts %}{{ ui.post_card(post) }}{% else %}<p class="muted">No posts yet.</p>{% endfor %}
   {% else %}
     <div class="card empty"><p>Posts in this group are only shown to its members.</p></div>
