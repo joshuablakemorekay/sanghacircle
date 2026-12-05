@@ -183,3 +183,10 @@ def test_another_temples_dana_need_is_shown_at_the_top(client):
     assert "Helpers for their Kathina" in top and "Helpers for our Kathina" not in top
     assert "Helpers for our Kathina" in rest and "Helpers for their Kathina" not in rest
 
+
+def test_temple_page_names_who_to_contact(client):
+    abbot = make_user("Abbot", role="monk")
+    temple = make_temple(admin=abbot)
+    login(client, make_user("Visitor"))
+    page = client.get(f"/groups/{temple.slug}").data.decode()
+    assert "Who to contact" in page and "Abbot" in page.split("Who to contact")[1].split("Members")[0]

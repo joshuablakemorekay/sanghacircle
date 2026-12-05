@@ -43,6 +43,15 @@
     {% else %}<p class="muted small">Nothing planned yet.</p>{% endfor %}
   </div>
   {% endif %}
+  {% if group.kind == 'monastery' and group.approved %}
+  <div class="card">
+    <h3>Who to contact</h3>
+    <p class="small muted">From another temple? These are the people who look after {{ group.name }}. Send them a circle request to get in touch.</p>
+    {% for m in group.members if m.role == 'admin' and m.user.status == 'active' %}
+    <div>{{ ui.person_chip(m.user) }}</div>
+    {% else %}<p class="muted small">No contact named yet.</p>{% endfor %}
+  </div>
+  {% endif %}
   <div class="card">
     <h3>Members</h3>
     {% for m in group.members %}
