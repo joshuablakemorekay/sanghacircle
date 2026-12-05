@@ -9,11 +9,16 @@
     <h1>{{ event.title }}</h1>
     {% if event.starts_at %}<p>🗓️ {{ event.starts_at|nice_date }}</p>{% endif %}
     {% if event.location %}<p>📍 {{ event.location }}</p>{% endif %}
-    {% if event.group %}<p>👥 <a href="{{ url_for('groups.view', slug=event.group.slug) }}">{{ event.group.name }}</a></p>{% endif %}
+    {% if event.group %}<p>👥 <a href="{{ url_for('groups.view', slug=event.group.slug) }}">{{ event.group.name }}</a>{% if event.cohost %} together with <a href="{{ url_for('groups.view', slug=event.cohost.slug) }}">{{ event.cohost.name }}</a>{% endif %}</p>{% endif %}
+    {% if event.cohost and (event.created_by == current_user.id or current_user.can_manage(event.cohost)) %}
+    <form method="post" action="{{ url_for('events.remove_cohost', event_id=event.id) }}" class="inline">{{ ui.csrf() }}<button class="link small">Stop showing this as hosted together</button></form>
+    {% endif %}
     <p class="small muted">Added by <a href="{{ url_for('main.profile', user_id=event.creator.id) }}">{{ event.creator.display_name }}</a> · {{ event.created_at|time_ago }}</p>
     {% if event.description %}<p class="bio">{{ event.description }}</p>{% endif %}
 
-    {% if event.kind != 'notice' %}
+    {% if event.kind == 'offer' %}
+    <p class="small muted">To take up this offer, send {{ event.creator.display_name }} a circle request or reply in their temple's group.</p>
+    {% elif event.kind != 'notice' %}
     {% set mine = event.rsvp_of(current_user) %}
     <div class="profile-actions">
       {% for status, label in [('going', 'Going'), ('interested', 'Interested')] %}

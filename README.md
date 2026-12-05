@@ -9,6 +9,7 @@ A social network for the Sangha (monks, nuns, lay Buddhists and friends), built 
 - **Profiles and a feed.** Members share posts with everyone or just their circle. Instead of likes, people react with 🙏 Sādhu, 💛 Mettā or 🪷 Anumodanā, and can comment.
 - **Circles and messages.** Like Facebook friends: you send a request, they accept, and then you can message each other privately. Strangers can't cold-message anyone.
 - **Monastery groups and events.** Every monastery has its own group. Members pick their home monastery from an approved list, and groups can be "monastics only". Retreats, Kathina and dana needs go on a shared events board with Going/Interested.
+- **Temples helping temples.** Needs and offers of help from other temples are shown at the top of the events board, two temples can host an event together, and each temple's page says who to contact, what outside organisations it works with, and the Anumodanā (thanks) other temples have sent it. Temple admins share a private Temple contacts group, can start a community reflection (in the spirit of Pavāraṇā), and can thank the helpers of an event by name, temples included, in one click. These ideas come from Druskat and Wolff's research on the emotional intelligence of groups: good communities look outward as well as inward.
 - **A safe community.** People join with an invite code or wait for an admin to approve them. Members can report posts and people, or block someone so the two never see each other. Admins are emailed about every join request and report, and can remove content and suspend accounts. Forgotten passwords are reset by a one-use emailed link.
 - **Privacy first.** Joining shows someone is a Buddhist, which UK law treats as sensitive data. So sign-up asks for explicit consent, a plain-English privacy policy explains everything, and members can delete their own account at any time.
 
@@ -27,6 +28,7 @@ A social network for the Sangha (monks, nuns, lay Buddhists and friends), built 
 - `routes/` has one blueprint (one area of the site) per file: `auth`, `main` (feed, profiles, circle), `groups`, `events`, `messages`, `admin`. Each file only deals with web requests and uses the rules in `models.py`.
 - `migrations/` records every change to the database structure, in order. Changes reach the live database safely when the app starts.
 - `templates/` and `static/` hold the pages and styling. The repeated bits (post card, person chip, pickers) are shared macros in `_macros.html`.
+- `drafts.py` writes the ready-made words for community reflections and thank-yous, and only offers them to people allowed to post them.
 - `starter_monasteries.py` holds the first 15 UK Thai temples and forest monasteries, added once to an empty site.
 
 ## How to Run It
@@ -40,7 +42,7 @@ The demo accounts all use the password `password123` (for example `anando@exampl
 
 ## Testing
 
-There are 56 automated tests: `.\.venv\Scripts\python.exe -m pytest`
+There are 99 automated tests: `.\.venv\Scripts\python.exe -m pytest`
 
 They cover:
 - joining rules: invite codes, approval, and only the right email claiming admin
@@ -50,6 +52,7 @@ They cover:
 - safety: blocking hides people both ways, and admins and new members get the right emails
 - the database: migrations build the same tables as the models, and an older database is adopted with its data kept
 - performance: a feed of 20 posts must stay under 20 database queries
+- community: needs and offers between temples, hosting together, thanks between temples (never to your own), Temple contacts kept private to temple admins, and reflection and thank-you posts only offered to the right people
 
 ## Engineering Decisions
 

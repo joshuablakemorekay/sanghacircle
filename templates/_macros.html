@@ -71,6 +71,7 @@
     {{ person_chip(post.author) }}
     <div class="post-meta">
       {% if post.group %}<a href="{{ url_for('groups.view', slug=post.group.slug) }}" class="tag">{{ post.group.name }}</a>{% endif %}
+      {% if post.thanks_to %}<a href="{{ url_for('groups.view', slug=post.thanks_to.slug) }}" class="tag" title="Anumodanā to another temple">🪷 To {{ post.thanks_to.name }}</a>{% endif %}
       {% if post.visibility == 'circle' %}<span class="tag quiet" title="Only their circle can see this">Circle</span>{% endif %}
       <a href="{{ url_for('main.view_post', post_id=post.id) }}" class="muted">{{ post.created_at|time_ago }}</a>
     </div>

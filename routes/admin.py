@@ -107,8 +107,10 @@ def group_action(group_id, action):
         User.query.filter_by(monastery_id=group.id).update({"monastery_id": None})
         InviteCode.query.filter_by(group_id=group.id).delete()
         # Remove anything posted in it first, so nothing is left pointing at a deleted group.
-        for item in Post.query.filter_by(group_id=group.id).all() + Event.query.filter_by(group_id=group.id).all():
+        for item in (Post.query.filter((Post.group_id == group.id) | (Post.thanks_to_id == group.id)).all()
+                     + Event.query.filter_by(group_id=group.id).all()):
             db.session.delete(item)
+        Event.query.filter_by(cohost_group_id=group.id).update({"cohost_group_id": None})
         db.session.delete(group)
     db.session.commit()
     return redirect(url_for("admin.index"))
