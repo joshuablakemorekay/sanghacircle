@@ -159,3 +159,34 @@ def test_join_request_for_a_temple_emails_its_admins(client, outbox):
     register(client, monastery="Wat Example")
     assert abbot.email in [e["to"] for e in outbox]
     assert any("/groups/wat-example/manage" in e["text"] for e in outbox)
+
+
+# ---------- Temples helping temples ----------
+
+def test_another_temples_dana_need_is_shown_at_the_top(client):
+    from datetime import timedelta
+    from models import Event, now
+    me = make_user("Me")
+    home = make_temple("Home Wat")
+    other = make_temple("Other Wat")
+    db.session.add(GroupMember(group_id=home.id, user_id=me.id))
+    soon = now() + timedelta(days=3)
+    db.session.add_all([
+        Event(title="Helpers for their Kathina", kind="dana", starts_at=soon, group_id=other.id, created_by=me.id),
+        Event(title="Helpers for our Kathina", kind="dana", starts_at=soon, group_id=home.id, created_by=me.id),
+    ])
+    db.session.commit()
+    login(client, me)
+    page = client.get("/events/").data.decode()
+    assert "Other temples asking for help" in page
+    top, rest = page.split("<h2>Coming up</h2>")
+    assert "Helpers for their Kathina" in top and "Helpers for our Kathina" not in top
+    assert "Helpers for our Kathina" in rest and "Helpers for their Kathina" not in rest
+
+
+def test_temple_page_names_who_to_contact(client):
+    abbot = make_user("Abbot", role="monk")
+    temple = make_temple(admin=abbot)
+    login(client, make_user("Visitor"))
+    page = client.get(f"/groups/{temple.slug}").data.decode()
+    assert "Who to contact" in page and "Abbot" in page.split("Who to contact")[1].split("Members")[0]

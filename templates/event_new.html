@@ -16,12 +16,12 @@
     <label>Title <input name="title" value="{{ form.get('title', '') }}" maxlength="160" required placeholder="e.g. Kathina at the vihara"></label>
     <label>Date and time <input type="datetime-local" name="starts_at" value="{{ form.get('starts_at', '') }}"></label>
     <label>Where <input name="location" value="{{ form.get('location', '') }}" maxlength="200" placeholder="A place, or 'Online'"></label>
-    <label>Details <textarea name="description" rows="5" maxlength="5000">{{ form.get('description', '') }}</textarea></label>
+    <label>Details <textarea name="description" rows="5" maxlength="5000" placeholder="Asking for help? Say what difference it will make, so people from other temples can see why it matters.">{{ form.get('description', '') }}</textarea></label>
     <label>Share with
       <select name="group_id">
         <option value="">Everyone on SanghaCircle</option>
         {% for g in groups %}
-        <option value="{{ g.id }}" {{ 'selected' if form.get('group_id')|string == g.id|string }}>{{ g.name }} only</option>
+        <option value="{{ g.id }}" {{ 'selected' if form.get('group_id')|string == g.id|string }}>{% if g.monastics_only %}{{ g.name }} members only{% else %}Everyone, listed under {{ g.name }}{% endif %}</option>
         {% endfor %}
       </select>
     </label>

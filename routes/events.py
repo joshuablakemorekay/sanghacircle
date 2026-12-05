@@ -15,9 +15,16 @@ bp = Blueprint("events", __name__, url_prefix="/events")
 def index():
     upcoming = Event.query.filter(Event.starts_at >= now()).order_by(Event.starts_at).all()
     notices = Event.query.filter(Event.starts_at.is_(None)).order_by(Event.created_at.desc()).all()
+    upcoming = [e for e in upcoming if e.visible_to(current_user)]
+    # Temples helping temples: dana needs from temples you don't belong to go at
+    # the top, so one community can see when another needs a hand.
+    mine = current_user.group_ids()
+    other_needs = [e for e in upcoming if e.kind == "dana" and e.group
+                   and e.group.kind == "monastery" and e.group_id not in mine]
     return render_template(
         "events.html",
-        upcoming=[e for e in upcoming if e.visible_to(current_user)],
+        other_needs=other_needs,
+        upcoming=[e for e in upcoming if e not in other_needs],
         notices=[e for e in notices if e.visible_to(current_user)],
     )
 
