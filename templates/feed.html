@@ -3,7 +3,7 @@
 {% block page_class %}with-side{% endblock %}
 {% block content %}
 <section class="main-col">
-  {{ ui.composer() }}
+  {{ ui.composer(text=draft) }}
   <div class="tabs">
     <a href="{{ url_for('main.feed', tab='circle') }}" class="{{ 'on' if tab == 'circle' }}">My circle &amp; groups</a>
     <a href="{{ url_for('main.feed', tab='everyone') }}" class="{{ 'on' if tab == 'everyone' }}">Everyone</a>

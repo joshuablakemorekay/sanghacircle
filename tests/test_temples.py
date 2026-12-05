@@ -190,3 +190,62 @@ def test_temple_page_names_who_to_contact(client):
     login(client, make_user("Visitor"))
     page = client.get(f"/groups/{temple.slug}").data.decode()
     assert "Who to contact" in page and "Abbot" in page.split("Who to contact")[1].split("Members")[0]
+
+
+# ---------- Community reflection and thank-yous ----------
+
+def test_temple_admin_can_start_a_community_reflection(client):
+    abbot = make_user("Abbot", role="monk")
+    temple = make_temple(admin=abbot)
+    login(client, abbot)
+    page = client.get(f"/groups/{temple.slug}").data.decode()
+    assert "Start a community reflection" in page
+    page = client.get(f"/groups/{temple.slug}?write=reflection").data.decode()
+    assert "In the spirit of Pavāraṇā" in page
+
+
+def test_ordinary_member_gets_no_reflection_draft(client):
+    member = make_user("Member")
+    temple = make_temple(admin=make_user("Abbot", role="monk"))
+    db.session.add(GroupMember(group_id=temple.id, user_id=member.id))
+    db.session.commit()
+    login(client, member)
+    page = client.get(f"/groups/{temple.slug}?write=reflection").data.decode()
+    assert "Start a community reflection" not in page and "Pavāraṇā" not in page
+
+
+def make_event(temple, creator, days_ago):
+    from datetime import timedelta
+    from models import Event, now
+    event = Event(title="Kathina", kind="event", starts_at=now() - timedelta(days=days_ago),
+                  group_id=temple.id, created_by=creator.id)
+    db.session.add(event)
+    db.session.commit()
+    return event
+
+
+def test_thank_the_helpers_after_an_event(client):
+    from models import RSVP
+    abbot = make_user("Abbot", role="monk")
+    temple = make_temple(admin=abbot)
+    helper = make_user("Helper")
+    event = make_event(temple, abbot, days_ago=1)
+    db.session.add(RSVP(event_id=event.id, user_id=helper.id, status="going"))
+    db.session.commit()
+    login(client, abbot)
+    page = client.get(f"/events/{event.id}").data.decode()
+    assert "Thank the helpers" in page
+    page = client.get(f"/groups/{temple.slug}?thank={event.id}").data.decode()
+    assert "Thank you to everyone who came to Kathina: Helper." in page
+
+
+def test_no_thank_you_before_the_event_or_for_others(client):
+    abbot = make_user("Abbot", role="monk")
+    temple = make_temple(admin=abbot)
+    future = make_event(temple, abbot, days_ago=-3)
+    login(client, abbot)
+    assert "Thank the helpers" not in client.get(f"/events/{future.id}").data.decode()
+    past = make_event(temple, abbot, days_ago=1)
+    switch_to(client, make_user("Stranger"))
+    assert "Thank the helpers" not in client.get(f"/events/{past.id}").data.decode()
+    assert "Thank you to everyone" not in client.get(f"/?thank={past.id}").data.decode()

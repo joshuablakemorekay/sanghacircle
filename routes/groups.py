@@ -7,6 +7,7 @@ from flask_login import current_user, login_required
 from models import (GROUP_KINDS, MONASTIC_ROLES, Event, Group, GroupMember, InviteCode, Post, User,
                     db, find_monastery, hidden_ids, now, notify, with_post_details)
 import accounts
+import drafts
 from routes import clean
 
 bp = Blueprint("groups", __name__, url_prefix="/groups")
@@ -82,7 +83,9 @@ def view(slug):
         events = Event.query.filter(Event.group_id == group.id,
                                     (Event.starts_at.is_(None)) | (Event.starts_at >= now())) \
             .order_by(Event.starts_at).limit(5).all()
-    return render_template("group.html", group=group, posts=posts, events=events, can_see=can_see)
+    draft = drafts.draft_for(current_user, request.args, group) if group.is_member(current_user) else ""
+    return render_template("group.html", group=group, posts=posts, events=events, can_see=can_see,
+                           draft=draft)
 
 
 @bp.route("/<slug>/join", methods=["POST"])

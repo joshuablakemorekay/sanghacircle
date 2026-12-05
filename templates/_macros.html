@@ -42,14 +42,14 @@
 </select>
 {% endmacro %}
 
-{% macro composer(placeholder="Share something with your circle…", group=None) %}
+{% macro composer(placeholder="Share something with your circle…", group=None, text="") %}
 <form class="card composer" action="{{ url_for('main.create_post') }}" method="post">
   {{ csrf() }}
-  <input type="hidden" name="next" value="{{ request.full_path }}">
+  <input type="hidden" name="next" value="{{ request.path if text else request.full_path }}">
   {% if group %}<input type="hidden" name="group_id" value="{{ group.id }}">{% endif %}
   <div class="composer-row">
     {{ avatar(current_user) }}
-    <textarea name="body" rows="3" maxlength="5000" placeholder="{{ placeholder }}" required></textarea>
+    <textarea name="body" rows="{{ 9 if text else 3 }}" maxlength="5000" placeholder="{{ placeholder }}" required{% if text %} autofocus{% endif %}>{{ text }}</textarea>
   </div>
   <div class="composer-actions">
     {% if not group %}

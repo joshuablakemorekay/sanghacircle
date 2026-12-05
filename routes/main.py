@@ -4,6 +4,7 @@ from flask_login import current_user, login_required, login_user, logout_user
 from sqlalchemy import and_, or_
 
 import accounts
+import drafts
 import photos
 from models import (REACTIONS, ROLES, Block, Comment, Connection, Group, GroupMember, Notification, Post,
                     Photo, Reaction, Report, User, clear_photo, can_view_post, connected_ids, connection_between, db, hidden_ids,
@@ -47,7 +48,8 @@ def feed():
         ))
     query = query.filter(Post.author_id.notin_(hidden_ids(current_user.id) or {0}))
     posts = with_post_details(query).order_by(Post.created_at.desc()).limit(50).all()
-    return render_template("feed.html", posts=posts, tab=tab, suggestions=suggestions(4))
+    return render_template("feed.html", posts=posts, tab=tab, suggestions=suggestions(4),
+                           draft=drafts.draft_for(current_user, request.args))
 
 
 @bp.route("/post", methods=["POST"])
