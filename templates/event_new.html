@@ -21,7 +21,7 @@
       <select name="group_id">
         <option value="">Everyone on SanghaCircle</option>
         {% for g in groups %}
-        <option value="{{ g.id }}" {{ 'selected' if form.get('group_id')|string == g.id|string }}>{{ g.name }} only</option>
+        <option value="{{ g.id }}" {{ 'selected' if form.get('group_id')|string == g.id|string }}>{% if g.monastics_only %}{{ g.name }} members only{% else %}Everyone, listed under {{ g.name }}{% endif %}</option>
         {% endfor %}
       </select>
     </label>
