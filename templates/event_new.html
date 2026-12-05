@@ -8,7 +8,7 @@
     <h1>Add an event or notice</h1>
     <label>Type
       <select name="kind">
-        {% for key, label in [('event', 'Event'), ('retreat', 'Retreat'), ('dana', 'Dana need'), ('notice', 'Notice (no date)')] %}
+        {% for key, label in [('event', 'Event'), ('retreat', 'Retreat'), ('dana', 'Dana need'), ('offer', 'Offer of help (date optional)'), ('notice', 'Notice (no date)')] %}
         <option value="{{ key }}" {{ 'selected' if form.get('kind') == key }}>{{ label }}</option>
         {% endfor %}
       </select>
@@ -24,6 +24,15 @@
         <option value="{{ g.id }}" {{ 'selected' if form.get('group_id')|string == g.id|string }}>{% if g.monastics_only %}{{ g.name }} members only{% else %}Everyone, listed under {{ g.name }}{% endif %}</option>
         {% endfor %}
       </select>
+    </label>
+    <label>Hosting together with another temple? <small class="muted">(optional)</small>
+      <select name="cohost_group_id">
+        <option value="">No, just us</option>
+        {% for t in temples %}
+        <option value="{{ t.id }}" {{ 'selected' if form.get('cohost_group_id')|string == t.id|string }}>{{ t.name }}</option>
+        {% endfor %}
+      </select>
+      <small class="muted">Share it in your own temple's group above. The other temple's admins are told and can step back at any time.</small>
     </label>
     <button class="btn">Publish</button>
   </form>

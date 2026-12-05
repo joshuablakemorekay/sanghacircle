@@ -330,6 +330,13 @@ def test_database_from_before_migrations_is_adopted_not_rebuilt(tmp_path):
         conn.execute(text('CREATE TABLE invite_code (id INTEGER PRIMARY KEY, code VARCHAR(40) NOT NULL, '
                           'note VARCHAR(160), uses_left INTEGER NOT NULL, created_by INTEGER, '
                           'created_at DATETIME)'))
+        conn.execute(text('CREATE TABLE post (id INTEGER PRIMARY KEY, author_id INTEGER NOT NULL, '
+                          'group_id INTEGER, body TEXT NOT NULL, visibility VARCHAR(20) NOT NULL, '
+                          'created_at DATETIME)'))
+        conn.execute(text('CREATE TABLE event (id INTEGER PRIMARY KEY, title VARCHAR(160) NOT NULL, '
+                          'kind VARCHAR(20) NOT NULL, description TEXT, starts_at DATETIME, '
+                          'location VARCHAR(200), group_id INTEGER, created_by INTEGER NOT NULL, '
+                          'created_at DATETIME)'))
         conn.execute(text("INSERT INTO \"user\" (email, password_hash, display_name, role, status, monastery) "
                           "VALUES ('old@example.com', 'x', 'Old Member', 'monk', 'active', 'Some Wat')"))
     engine.dispose()
@@ -341,7 +348,7 @@ def test_database_from_before_migrations_is_adopted_not_rebuilt(tmp_path):
         assert "consented_at" in user_columns and "monastery" not in user_columns
         assert User.query.one().display_name == "Old Member"  # data survived
         version = db.session.execute(text("SELECT version_num FROM alembic_version")).scalar()
-        assert version == "f7ab15c6d237"  # the newest migration
+        assert version == "a8bc26d7e348"  # the newest migration
         db.engine.dispose()
 
 

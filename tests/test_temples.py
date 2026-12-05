@@ -178,7 +178,7 @@ def test_another_temples_dana_need_is_shown_at_the_top(client):
     db.session.commit()
     login(client, me)
     page = client.get("/events/").data.decode()
-    assert "Other temples asking for help" in page
+    assert "Between temples: needs and offers" in page
     top, rest = page.split("<h2>Coming up</h2>")
     assert "Helpers for their Kathina" in top and "Helpers for our Kathina" not in top
     assert "Helpers for our Kathina" in rest and "Helpers for their Kathina" not in rest

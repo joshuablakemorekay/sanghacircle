@@ -20,6 +20,8 @@
         <form method="post" action="{{ url_for('groups.leave', slug=group.slug) }}" class="inline">{{ ui.csrf() }}<button class="btn ghost">Leave group</button></form>
       {% elif group.can_join(current_user) %}
         <form method="post" action="{{ url_for('groups.join', slug=group.slug) }}" class="inline">{{ ui.csrf() }}<button class="btn">Join group</button></form>
+      {% elif group.kind == 'contacts' %}
+        <span class="tag quiet">This group is for the people who look after a temple.</span>
       {% else %}
         <span class="tag quiet">This group is for monks, nuns and novices.</span>
       {% endif %}
@@ -40,7 +42,7 @@
     <h3>Coming up</h3>
     {% for e in events %}
     <p><a href="{{ url_for('events.view', event_id=e.id) }}"><strong>{{ e.title }}</strong></a><br>
-      <small class="muted">{{ e.kind_label }}{% if e.starts_at %} · {{ e.starts_at|nice_date }}{% endif %}</small></p>
+      <small class="muted">{{ e.kind_label }}{% if e.starts_at %} · {{ e.starts_at|nice_date }}{% endif %}{% if e.cohost %} · with {{ (e.cohost if e.group_id == group.id else e.group).name }}{% endif %}</small></p>
     {% else %}<p class="muted small">Nothing planned yet.</p>{% endfor %}
   </div>
   {% endif %}
@@ -51,6 +53,30 @@
     {% for m in group.members if m.role == 'admin' and m.user.status == 'active' %}
     <div>{{ ui.person_chip(m.user) }}</div>
     {% else %}<p class="muted small">No contact named yet.</p>{% endfor %}
+  </div>
+
+  {% if group.neighbours %}
+  <div class="card">
+    <h3>Working with others</h3>
+    <p class="small bio">{{ group.neighbours }}</p>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <h3>Anumodanā from other temples</h3>
+    {% for p in thanks %}
+    <p class="small"><a href="{{ url_for('main.view_post', post_id=p.id) }}"><strong>{{ p.author.display_name }}</strong></a>{% if homes.get(p.author.monastery_id) %} from {{ homes[p.author.monastery_id] }}{% endif %}:
+      {{ p.body|truncate(140) }}</p>
+    {% else %}<p class="muted small">No thanks yet.</p>{% endfor %}
+    {% if can_thank %}
+    <form method="post" action="{{ url_for('groups.thank', slug=group.slug) }}" class="form">
+      {{ ui.csrf() }}
+      <label class="small">Has {{ group.name }} helped you or your temple? Rejoice in it.
+        <textarea name="body" rows="3" maxlength="2000" required placeholder="e.g. Thank you for sending helpers to our Kathina"></textarea>
+      </label>
+      <button class="btn small">Send Anumodanā</button>
+    </form>
+    {% endif %}
   </div>
   {% endif %}
   <div class="card">

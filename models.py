@@ -68,14 +68,21 @@ GROUP_KINDS = {
     "monastery": "Monastery / Vihara",
     "tradition": "Tradition",
     "interest": "Interest",
+    # One shared, private space where the people who look after each temple can
+    # meet, share needs and plan together (see temple_contacts_group below).
+    "contacts": "Temple contacts",
 }
+CONTACTS_SLUG = "temple-contacts"
 
 EVENT_KINDS = {
     "event": "Event",
     "retreat": "Retreat",
     "dana": "Dana need",
+    "offer": "Offer of help",
     "notice": "Notice",
 }
+# Kinds that can be posted without a date.
+UNDATED_KINDS = {"notice", "offer"}
 
 
 class User(UserMixin, db.Model):
@@ -243,6 +250,8 @@ class Group(db.Model):
     approved = db.Column(db.Boolean, nullable=False, default=True)
     created_by = db.Column(db.Integer, db.ForeignKey("user.id"))
     created_at = db.Column(db.DateTime, default=now)
+    # A temple's own note about the outside organisations it works with.
+    neighbours = db.Column(db.Text, default="")
 
     members = db.relationship("GroupMember", back_populates="group", cascade="all, delete-orphan")
 
@@ -257,14 +266,34 @@ class Group(db.Model):
         return any(m.user_id == user.id and m.role == "admin" for m in self.members)
 
     def can_join(self, user):
+        if self.kind == "contacts":
+            return user.is_admin or bool(user.managed_temples())
         return user.is_monastic or not self.monastics_only
 
     def content_visible_to(self, user):
+        if self.kind == "contacts":
+            # Only people who still look after a temple; stepping down closes it.
+            return self.is_member(user) and self.can_join(user)
         return self.is_member(user) or not self.monastics_only
 
     def listed_for(self, user):
         """Unapproved groups are only seen by the person who asked for them and admins."""
+        if self.kind == "contacts":
+            return self.can_join(user) or self.is_member(user)
         return self.approved or user.is_admin or self.created_by == user.id
+
+
+def temple_contacts_group():
+    """The shared space for temple contacts, made the first time anyone needs it."""
+    group = Group.query.filter_by(slug=CONTACTS_SLUG).first()
+    if group is None:
+        group = Group(name="Temple contacts", slug=CONTACTS_SLUG, kind="contacts", approved=True,
+                      description="A private space for the people who look after each temple: "
+                                  "share what your temple needs and can offer, plan things together, "
+                                  "and help each other.")
+        db.session.add(group)
+        db.session.commit()
+    return group
 
 
 def approved_monasteries():
@@ -308,9 +337,12 @@ class Post(db.Model):
     # everyone = any member can see it; circle = only your connections
     visibility = db.Column(db.String(20), nullable=False, default="everyone")
     created_at = db.Column(db.DateTime, default=now)
+    # Anumodanā from one temple to another: the temple this post thanks.
+    thanks_to_id = db.Column(db.Integer, db.ForeignKey("group.id"))
 
     author = db.relationship("User")
-    group = db.relationship("Group")
+    group = db.relationship("Group", foreign_keys=[group_id])
+    thanks_to = db.relationship("Group", foreign_keys=[thanks_to_id])
     comments = db.relationship("Comment", back_populates="post", cascade="all, delete-orphan",
                                order_by="Comment.created_at")
     reactions = db.relationship("Reaction", cascade="all, delete-orphan")
@@ -332,6 +364,7 @@ def with_post_details(query):
     return query.options(
         selectinload(Post.author),
         selectinload(Post.group),
+        selectinload(Post.thanks_to),
         selectinload(Post.comments).selectinload(Comment.author),
         selectinload(Post.reactions),
     )
@@ -375,11 +408,14 @@ class Event(db.Model):
     starts_at = db.Column(db.DateTime)  # notices can leave this empty
     location = db.Column(db.String(200), default="")
     group_id = db.Column(db.Integer, db.ForeignKey("group.id"))
+    # A second temple hosting the event together with the first.
+    cohost_group_id = db.Column(db.Integer, db.ForeignKey("group.id"))
     created_by = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     created_at = db.Column(db.DateTime, default=now)
 
     creator = db.relationship("User")
-    group = db.relationship("Group")
+    group = db.relationship("Group", foreign_keys=[group_id])
+    cohost = db.relationship("Group", foreign_keys=[cohost_group_id])
     rsvps = db.relationship("RSVP", cascade="all, delete-orphan")
 
     @property

@@ -4,8 +4,8 @@ import re
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from models import (GROUP_KINDS, MONASTIC_ROLES, Event, Group, GroupMember, InviteCode, Post, User,
-                    db, find_monastery, hidden_ids, now, notify, with_post_details)
+from models import (CONTACTS_SLUG, GROUP_KINDS, MONASTIC_ROLES, Event, Group, GroupMember, InviteCode, Post,
+                    User, db, find_monastery, hidden_ids, now, notify, temple_contacts_group, with_post_details)
 import accounts
 import drafts
 from routes import clean
@@ -37,7 +37,7 @@ def new():
         name = clean(request.form.get("name"), 120)
         kind = request.form.get("kind")
         monastics_only = bool(request.form.get("monastics_only"))
-        if not name or kind not in GROUP_KINDS:
+        if not name or kind not in GROUP_KINDS or kind == "contacts":  # there is only one contacts group
             flash("Please give the group a name and a type.", "error")
             return render_template("group_new.html", form=request.form), 400
         if monastics_only and not current_user.is_monastic:
@@ -80,12 +80,61 @@ def view(slug):
         posts = with_post_details(Post.query.filter_by(group_id=group.id)
                                   .filter(Post.author_id.notin_(hidden_ids(current_user.id) or {0}))) \
             .order_by(Post.created_at.desc()).limit(50).all()
-        events = Event.query.filter(Event.group_id == group.id,
+        events = Event.query.filter((Event.group_id == group.id) | (Event.cohost_group_id == group.id),
                                     (Event.starts_at.is_(None)) | (Event.starts_at >= now())) \
             .order_by(Event.starts_at).limit(5).all()
+        events = [e for e in events if e.visible_to(current_user)]
     draft = drafts.draft_for(current_user, request.args, group) if group.is_member(current_user) else ""
+    thanks = []
+    if group.kind == "monastery":
+        # Anumodanā other temples have sent this one, newest first.
+        thanks = with_post_details(Post.query.filter(Post.thanks_to_id == group.id)
+                                   .filter(Post.author_id.notin_(hidden_ids(current_user.id) or {0}))) \
+            .order_by(Post.created_at.desc()).limit(5).all()
+    # Each thanker's home temple, so the card reads "Somchai from Wat Example".
+    home_ids = {p.author.monastery_id for p in thanks if p.author.monastery_id}
+    homes = {g.id: g.name for g in Group.query.filter(Group.id.in_(home_ids))} if home_ids else {}
     return render_template("group.html", group=group, posts=posts, events=events, can_see=can_see,
-                           draft=draft)
+                           draft=draft, thanks=thanks, homes=homes,
+                           can_thank=can_thank_temple(current_user, group))
+
+
+def can_thank_temple(user, group):
+    """Anumodanā goes from outside a temple to it: you can't thank your own."""
+    return (group.kind == "monastery" and group.approved and user.status == "active"
+            and not group.is_member(user))
+
+
+@bp.route("/<slug>/thank", methods=["POST"])
+@login_required
+def thank(slug):
+    group = Group.query.filter_by(slug=slug).first_or_404()
+    if not can_thank_temple(current_user, group):
+        abort(403)
+    body = clean(request.form.get("body"), 2000)
+    if not body:
+        flash("Say what you'd like to thank them for.", "error")
+        return redirect(url_for("groups.view", slug=group.slug))
+    post = Post(author_id=current_user.id, body=body, visibility="everyone", thanks_to_id=group.id)
+    db.session.add(post)
+    db.session.flush()
+    for m in group.members:
+        if m.role == "admin":
+            notify(m.user_id, current_user, f"{current_user.display_name} sent Anumodanā to {group.name}.",
+                   url_for("main.view_post", post_id=post.id))
+    db.session.commit()
+    flash(f"Thank you for thanking {group.name}. It's shown on their page.", "success")
+    return redirect(url_for("groups.view", slug=group.slug))
+
+
+@bp.route("/contacts")
+@login_required
+def contacts():
+    """The private space for temple contacts. Made the first time it's opened."""
+    if not (current_user.is_admin or current_user.managed_temples()):
+        abort(404)
+    temple_contacts_group()
+    return redirect(url_for("groups.view", slug=CONTACTS_SLUG))
 
 
 @bp.route("/<slug>/join", methods=["POST"])
@@ -95,7 +144,8 @@ def join(slug):
     if not group.approved:
         abort(404)
     if not group.can_join(current_user):
-        flash("This group is for monks, nuns and novices only.", "error")
+        flash("This group is for the people who look after a temple." if group.kind == "contacts"
+              else "This group is for monks, nuns and novices only.", "error")
     elif not group.is_member(current_user):
         db.session.add(GroupMember(group_id=group.id, user_id=current_user.id))
         for admin in (m for m in group.members if m.role == "admin"):
@@ -164,6 +214,16 @@ def manage(slug):
                .order_by(InviteCode.created_at.desc()).all())
     return render_template("manage_temple.html", group=group, pending=pending,
                            to_confirm=to_confirm, invites=invites)
+
+
+@bp.route("/<slug>/manage/neighbours", methods=["POST"])
+@login_required
+def manage_neighbours(slug):
+    group = managed_temple(slug)
+    group.neighbours = clean(request.form.get("neighbours"), 1000)
+    db.session.commit()
+    flash("Saved. It's shown on your temple's page.", "success")
+    return redirect(url_for("groups.manage", slug=group.slug))
 
 
 @bp.route("/<slug>/manage/people/<int:user_id>/<action>", methods=["POST"])

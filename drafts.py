@@ -5,7 +5,7 @@ Two kinds, both written by the person posting and editable before they press Pos
   for feedback), which a temple's admins can start in their temple group
 - a thank-you after an event, naming the people who said they were going
 """
-from models import Event, db, now
+from models import Event, Group, db, now
 
 REFLECTION = (
     "Community reflection\n\n"
@@ -25,12 +25,25 @@ def can_thank(user, event):
 
 
 def thank_you_text(event, author):
-    helpers = [r.user.display_name for r in event.rsvps
-               if r.status == "going" and r.user.status == "active" and r.user_id != author.id]
+    going = [r.user for r in event.rsvps
+             if r.status == "going" and r.user.status == "active" and r.user_id != author.id]
     text = f"Thank you to everyone who came to {event.title}"
-    if helpers:
-        text += ": " + ", ".join(helpers)
-    return text + ". Your help made it possible. Anumodanā!"
+    if going:
+        text += ": " + ", ".join(u.display_name for u in going)
+    text += "."
+    # Name the other temples helpers came from, so the thanks reaches across temples too.
+    hosts = {event.group_id, event.cohost_group_id}
+    temple_ids = {u.monastery_id for u in going if u.monastery_id and u.monastery_id not in hosts}
+    if temple_ids:
+        names = [g.name for g in Group.query.filter(Group.id.in_(temple_ids), Group.approved.is_(True))
+                 .order_by(Group.name)]
+        if names:
+            text += " Special thanks to our friends from " + _and_list(names) + "."
+    return text + " Your help made it possible. Anumodanā!"
+
+
+def _and_list(names):
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
 def draft_for(user, args, group=None):
