@@ -2,9 +2,9 @@
 
 SanghaCircle is a private place online for our temple community to keep in touch: monks, nuns and lay supporters. You can share news, see what's happening at the temple, join groups, find events and send private messages. Only people who've been invited can see anything on it.
 
-This is a **trial**. For the first few weeks it's just our temple, and your feedback will shape what happens next.
+This is a **trial**. For the first few weeks it's just two temples, **Wat Mahathat UK** and **Wat Buddhapadipa**, and your feedback will shape what happens next.
 
-**Your invite code:** ______________________
+**Your invite code:** ______________________ (written in by hand. Each temple has its own code, and it's never printed or posted online.)
 
 ---
 
@@ -17,7 +17,7 @@ This is a **trial**. For the first few weeks it's just our temple, and your feed
    - **Your name**, as people at the temple know you (for example *Bhante Anando* or *Sarah Jones*).
    - **Your email** and a **password** of at least 8 characters.
    - **I am a…**: monk, nun, novice, laywoman, layman, or friend of the Sangha.
-   - **Home monastery**: start typing our temple's name and pick it from the list. (If you use our temple's invite code, you can leave this blank: the code sets it for you.)
+   - **Home monastery**: you can leave this blank. Your temple's invite code sets it for you.
    - **Invite code**: the code above.
 5. Tick the box to confirm you're 18 or over and agree to the terms and privacy policy.
 6. Tap **Join**. You're in.
