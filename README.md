@@ -70,3 +70,7 @@ They cover:
 
 - **Accessibility checks.** Run automated accessibility tests on the main pages, and fix what they find.
 - **More traditions after launch.** Mahayana and Vajrayana can be added back to the traditions list when the community grows beyond Theravada.
+
+## Copyright
+
+© 2026 Joshua Kay. All rights reserved. This code may not be copied, changed or shared without permission.
