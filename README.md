@@ -38,7 +38,7 @@ It went from idea to a live site in two days, and the abbots of two temples have
 - **Pillow**: shrinks photos and strips location data
 - **Resend**: sends password-reset and admin emails
 - **Render + Cloudflare DNS**: hosting and the custom web address
-- **pytest**: 99 automated tests
+- **pytest**: 104 automated tests, including accessibility checks
 
 ## How to Run It Locally
 
@@ -71,7 +71,7 @@ Run the tests with `.\.venv\Scripts\python.exe -m pytest`.
 
 ## Testing
 
-The 99 tests cover:
+The 104 tests cover:
 - **joining**: invite codes, approval, and only the right email claiming admin
 - **privacy**: consent at sign-up, circle-only posts, monastics-only groups, messages limited to your circle, account erasure
 - **security**: limited login attempts; reset links that expire, work once and sign out other devices
@@ -79,6 +79,7 @@ The 99 tests cover:
 - **the database**: migrations build the same tables as the models, and an older database is adopted with its data kept
 - **performance**: a 20-post feed stays under 20 database queries
 - **community**: help between temples, co-hosting, thanks (never to your own temple), and private Temple contacts
+- **accessibility**: 24 main pages are checked for the basics screen readers need (WCAG 2.2 level A): page language and title, one main heading, no skipped heading levels, labelled form fields, image alt text and named links and buttons. Colour contrast isn't covered
 
 ## Engineering Decisions
 
@@ -96,7 +97,7 @@ The full story, from idea on 26 October 2026 to a live site two days later, is i
 
 ## What's Next
 
-- **Accessibility checks**: automated accessibility tests on the main pages, and fixing what they find
+- **Colour contrast**: the accessibility tests read the HTML, so they can't check colours. A one-off check in a real browser would cover that
 - **More traditions**: adding Mahayana and Vajrayana when the community grows beyond Theravada
 
 ## Copyright
