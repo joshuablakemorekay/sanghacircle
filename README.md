@@ -4,7 +4,13 @@
 
 🌐 **Live:** https://sanghacircle.smoald.com (invite-only, currently in a trial at two UK temples)
 
-> 📸 _Screenshot coming soon: the feed, a temple's group page and a private chat._
+![The SanghaCircle feed, with Sādhu, Mettā and Anumodanā reactions](docs/screenshots/feed.png)
+
+| A temple's group page | Private chat between circle members |
+|---|---|
+| ![A temple group page with its events, who to contact and members](docs/screenshots/temple-group.png) | ![A private chat between a lay member and a monk](docs/screenshots/chat.png) |
+
+_Screenshots use made-up demo members, not real people._
 
 ## What I Built and Why
 
