@@ -92,6 +92,8 @@ The 99 tests cover:
 
 The full story, from idea on 26 October 2026 to a live site two days later, is in [JOURNAL.md](JOURNAL.md).
 
+**7 December 2026:** the repo went public. I removed the trial temples' names first, because the abbots blessed a trial, not being named in public code.
+
 ## What's Next
 
 - **Accessibility checks**: automated accessibility tests on the main pages, and fixing what they find

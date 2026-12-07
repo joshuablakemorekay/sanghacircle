@@ -63,3 +63,47 @@ Neon fitted with no code change. Cloudflare's database would have meant a rewrit
 
 **References**
 [Neon pricing](https://neon.com/pricing) · [Cloudflare D1](https://developers.cloudflare.com/d1/build-with-d1) · [Wikipedia: Buddhist temples in the UK](https://en.wikipedia.org/wiki/List_of_Buddhist_temples_in_the_United_Kingdom) · [Forest Sangha UK](https://www.forestsangha.org/monasteries/category/United+Kingdom)
+
+---
+## 7 December 2026 — Going public: temple names out, README and screenshots in
+
+**Type:** Milestone
+
+**TL;DR**
+- Made the repo public, after checking 73 commits for secrets and stripping the trial temples' names.
+- Rebuilt the README for portfolio readers, with screenshots from made-up demo data.
+
+**What I built or did**
+It started with a question:
+
+> Should we make SanghaCircle public on repo now?
+
+A scan found no passwords or keys, but the pilot docs named both trial temples. The abbots blessed a trial, not being named in public code, so:
+
+> swap the temple names first
+
+Then I went public, polished the README, and asked for screenshots:
+
+> take the screenshots from the demo data
+
+**Why I did it this way**
+The live site is invite-only, so screenshots are the only way a reviewer can see it. Demo data on a throwaway database means no real member appears.
+
+**What I learned**
+Going public is a privacy decision as well as a code one. A clean secrets scan didn't mean the repo was ready to share.
+
+### How We Did It
+1. Scanned every commit for secrets, database addresses and personal details.
+2. Replaced the temple names in the pilot docs and print pack, then made the repo public.
+3. Rewrote the README: pitch, why, features, stack, run steps, lessons.
+4. Seeded a scratch database, took three screenshots and cropped them.
+
+### Engineering Contribution
+*Decisions made:*
+- **Kept the starter temple list unchanged.** It's a public directory and doesn't reveal the trial.
+- **Didn't rewrite git history.** The names stay in old commits, which takes digging to find. Rewriting history would have broken every existing commit link.
+- **Screenshots from seed data, not the live site,** so no real member is shown.
+
+*Improvements made to generated code:* none. This session was docs and settings only.
+
+*Accepted as-is vs engineered on:* I checked the README draft against the code. A made-up reason for building the app ("scattered chat groups") was replaced with my own words from day one.
