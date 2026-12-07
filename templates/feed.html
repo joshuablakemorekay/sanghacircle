@@ -3,6 +3,7 @@
 {% block page_class %}with-side{% endblock %}
 {% block content %}
 <section class="main-col">
+  <h1 class="sr-only">Your feed</h1>
   {{ ui.composer(text=draft) }}
   <div class="tabs">
     <a href="{{ url_for('main.feed', tab='circle') }}" class="{{ 'on' if tab == 'circle' }}">My circle &amp; groups</a>
@@ -24,7 +25,7 @@
 
 <aside class="side-col">
   <div class="card">
-    <h3>People you may know</h3>
+    <h2 class="card-title">People you may know</h2>
     {% for person in suggestions %}
     <div class="row-between">
       {{ ui.person_chip(person) }}
@@ -39,7 +40,7 @@
     <a class="small" href="{{ url_for('main.circle') }}">See your circle</a>
   </div>
   <div class="card">
-    <h3>Coming up</h3>
+    <h2 class="card-title">Coming up</h2>
     <p class="small"><a href="{{ url_for('events.index') }}">Events &amp; notices</a>: retreats, Kathina, dana needs and more.</p>
     <a class="btn small" href="{{ url_for('events.new') }}">Add an event</a>
   </div>

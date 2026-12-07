@@ -6,7 +6,7 @@
   <h1>Admin</h1>
 
   <div class="card">
-    <h3>Waiting for approval ({{ pending|length }})</h3>
+    <h2 class="card-title">Waiting for approval ({{ pending|length }})</h2>
     {% for u in pending %}
     <div class="row-between">
       <span><strong>{{ u.display_name }}</strong> · {{ u.role_label }}<br>
@@ -20,7 +20,7 @@
   </div>
 
   <div class="card">
-    <h3>Monastics to confirm ({{ to_confirm|length }})</h3>
+    <h2 class="card-title">Monastics to confirm ({{ to_confirm|length }})</h2>
     <p class="small muted">Members who say they're a monk, nun or novice. Confirm only people you, or their temple, know to be ordained. A temple's own admins can also confirm people from their temple.</p>
     {% for u in to_confirm %}
     <div class="row-between">
@@ -31,7 +31,7 @@
   </div>
 
   <div class="card">
-    <h3>New monasteries to check ({{ pending_groups|length }})</h3>
+    <h2 class="card-title">New monasteries to check ({{ pending_groups|length }})</h2>
     <p class="small muted">Approved monasteries appear in everyone's "Home monastery" list, so check each one is a real place. The person who asked becomes that temple's admin, so they can let people in and confirm its monastics. Only approve someone you trust with that.</p>
     {% for g in pending_groups %}
     <div class="row-between">
@@ -46,11 +46,11 @@
   </div>
 
   <div class="card">
-    <h3>Invite codes</h3>
+    <h2 class="card-title">Invite codes</h2>
     <p class="small muted">Anyone with a code joins straight away, without waiting for approval. Pick a temple to make it that temple's code: people who use it get that temple as their home monastery.</p>
     <form method="post" action="{{ url_for('admin.create_invite') }}" class="row-between">
       {{ ui.csrf() }}
-      <input name="note" placeholder="Who is it for? e.g. our vihara lay community" maxlength="160" class="grow">
+      <input name="note" aria-label="Who is this code for?" placeholder="Who is it for? e.g. our vihara lay community" maxlength="160" class="grow">
       <select name="group_id" aria-label="Which temple is it for">
         <option value="">No temple</option>
         {% for g in monasteries %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}
@@ -64,7 +64,7 @@
   </div>
 
   <div class="card">
-    <h3>Reports ({{ reports|length }})</h3>
+    <h2 class="card-title">Reports ({{ reports|length }})</h2>
     {% for r in reports %}
     <div class="report">
       <p><strong>{{ r.target_type|capitalize }}</strong> reported by {{ r.reporter.display_name }} · {{ r.created_at|time_ago }}</p>
@@ -82,7 +82,7 @@
 
   {% if suspended %}
   <div class="card">
-    <h3>Suspended</h3>
+    <h2 class="card-title">Suspended</h2>
     {% for u in suspended %}
     <div class="row-between">{{ ui.person_chip(u) }}
       <form method="post" action="{{ url_for('admin.user_action', user_id=u.id, action='approve') }}" class="inline">{{ ui.csrf() }}<button class="btn small ghost">Restore</button></form>

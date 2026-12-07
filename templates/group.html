@@ -39,7 +39,7 @@
 <aside class="side-col">
   {% if can_see %}
   <div class="card">
-    <h3>Coming up</h3>
+    <h2 class="card-title">Coming up</h2>
     {% for e in events %}
     <p><a href="{{ url_for('events.view', event_id=e.id) }}"><strong>{{ e.title }}</strong></a><br>
       <small class="muted">{{ e.kind_label }}{% if e.starts_at %} · {{ e.starts_at|nice_date }}{% endif %}{% if e.cohost %} · with {{ (e.cohost if e.group_id == group.id else e.group).name }}{% endif %}</small></p>
@@ -48,7 +48,7 @@
   {% endif %}
   {% if group.kind == 'monastery' and group.approved %}
   <div class="card">
-    <h3>Who to contact</h3>
+    <h2 class="card-title">Who to contact</h2>
     <p class="small muted">From another temple? These are the people who look after {{ group.name }}. Send them a circle request to get in touch.</p>
     {% for m in group.members if m.role == 'admin' and m.user.status == 'active' %}
     <div>{{ ui.person_chip(m.user) }}</div>
@@ -57,13 +57,13 @@
 
   {% if group.neighbours %}
   <div class="card">
-    <h3>Working with others</h3>
+    <h2 class="card-title">Working with others</h2>
     <p class="small bio">{{ group.neighbours }}</p>
   </div>
   {% endif %}
 
   <div class="card">
-    <h3>Anumodanā from other temples</h3>
+    <h2 class="card-title">Anumodanā from other temples</h2>
     {% for p in thanks %}
     <p class="small"><a href="{{ url_for('main.view_post', post_id=p.id) }}"><strong>{{ p.author.display_name }}</strong></a>{% if homes.get(p.author.monastery_id) %} from {{ homes[p.author.monastery_id] }}{% endif %}:
       {{ p.body|truncate(140) }}</p>
@@ -80,7 +80,7 @@
   </div>
   {% endif %}
   <div class="card">
-    <h3>Members</h3>
+    <h2 class="card-title">Members</h2>
     {% for m in group.members %}
     <div class="row-between">
       {{ ui.person_chip(m.user) }}

@@ -49,7 +49,7 @@
   {% if group %}<input type="hidden" name="group_id" value="{{ group.id }}">{% endif %}
   <div class="composer-row">
     {{ avatar(current_user) }}
-    <textarea name="body" rows="{{ 9 if text else 3 }}" maxlength="5000" placeholder="{{ placeholder }}" required{% if text %} autofocus{% endif %}>{{ text }}</textarea>
+    <textarea name="body" aria-label="Your post" rows="{{ 9 if text else 3 }}" maxlength="5000" placeholder="{{ placeholder }}" required{% if text %} autofocus{% endif %}>{{ text }}</textarea>
   </div>
   <div class="composer-actions">
     {% if not group %}
@@ -143,7 +143,7 @@
   <input type="hidden" name="target_type" value="{{ target_type }}">
   <input type="hidden" name="target_id" value="{{ target_id }}">
   <input type="hidden" name="next" value="{{ request.full_path }}">
-  <input name="reason" maxlength="1000" placeholder="What's wrong? (sent privately to an admin)">
+  <input name="reason" aria-label="Why are you reporting this?" maxlength="1000" placeholder="What's wrong? (sent privately to an admin)">
   <button class="btn small ghost">Report</button>
 </form>
 {% endmacro %}

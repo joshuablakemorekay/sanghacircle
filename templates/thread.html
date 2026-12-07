@@ -3,6 +3,7 @@
 {% block title %}{{ partner.display_name }} · Messages{% endblock %}
 {% block content %}
 <section class="narrow">
+  <h1 class="sr-only">Messages with {{ partner.display_name }}</h1>
   <p><a href="{{ url_for('messages.inbox') }}">← All messages</a></p>
   <div class="card chat">
     <div class="chat-head">{{ ui.person_chip(partner) }}</div>

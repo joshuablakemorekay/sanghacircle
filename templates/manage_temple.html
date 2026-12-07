@@ -7,7 +7,7 @@
   <p class="muted">As an admin of this temple, you let your own community in and confirm its monks, nuns and novices. You only see people who chose {{ group.name }} as their home monastery. <a href="{{ url_for('groups.view', slug=group.slug) }}">Back to the temple's page</a></p>
 
   <div class="card">
-    <h3>Waiting to join ({{ pending|length }})</h3>
+    <h2 class="card-title">Waiting to join ({{ pending|length }})</h2>
     <p class="small muted">Only let in people you know, or people someone in your community can vouch for.</p>
     {% for u in pending %}
     <div class="row-between">
@@ -22,7 +22,7 @@
   </div>
 
   <div class="card">
-    <h3>Monastics to confirm ({{ to_confirm|length }})</h3>
+    <h2 class="card-title">Monastics to confirm ({{ to_confirm|length }})</h2>
     <p class="small muted">These members say they are ordained. Confirm only the ones you know really are. Once confirmed, they lose the "not yet confirmed" label and can join monastics-only groups.</p>
     {% for u in to_confirm %}
     <div class="row-between">
@@ -34,11 +34,11 @@
   </div>
 
   <div class="card">
-    <h3>Invite codes for {{ group.name }}</h3>
+    <h2 class="card-title">Invite codes for {{ group.name }}</h2>
     <p class="small muted">Anyone who joins with one of these codes gets in straight away, and {{ group.name }} becomes their home monastery. Share it in person or in your temple's own group chat, not publicly.</p>
     <form method="post" action="{{ url_for('groups.manage_invite', slug=group.slug) }}" class="row-between">
       {{ ui.csrf() }}
-      <input name="note" placeholder="Who is it for? e.g. Sunday dana group" maxlength="160" class="grow">
+      <input name="note" aria-label="Who is this code for?" placeholder="Who is it for? e.g. Sunday dana group" maxlength="160" class="grow">
       <input type="number" name="uses" value="10" min="1" max="500" aria-label="How many people can use it" style="width:6rem">
       <button class="btn small">Make a code</button>
     </form>
@@ -48,23 +48,23 @@
   </div>
 
   <div class="card">
-    <h3>Meet the other temples</h3>
+    <h2 class="card-title">Meet the other temples</h2>
     <p class="small muted">Temple contacts is a private space for the people who look after each temple. Share what your temple needs and can offer, plan things together, and help each other. Only temple admins can join or read it.</p>
     <a class="btn small" href="{{ url_for('groups.contacts') }}">Open Temple contacts</a>
   </div>
 
   <div class="card">
-    <h3>Working with others</h3>
+    <h2 class="card-title">Working with others</h2>
     <p class="small muted">The outside organisations your temple works with, for example the Royal Thai Embassy, the local council or a nearby school. It's shown on your temple's page. Only name organisations that are happy to be mentioned, and never suggest one endorses SanghaCircle.</p>
     <form method="post" action="{{ url_for('groups.manage_neighbours', slug=group.slug) }}" class="form">
       {{ ui.csrf() }}
-      <textarea name="neighbours" rows="4" maxlength="1000" placeholder="e.g. Each April we host the Songkran celebration with the local Thai community.">{{ group.neighbours or '' }}</textarea>
+      <textarea name="neighbours" aria-label="Organisations your temple works with" rows="4" maxlength="1000" placeholder="e.g. Each April we host the Songkran celebration with the local Thai community.">{{ group.neighbours or '' }}</textarea>
       <button class="btn small">Save</button>
     </form>
   </div>
 
   <div class="card">
-    <h3>Temple admins</h3>
+    <h2 class="card-title">Temple admins</h2>
     <p class="small muted">To share the work, open the temple's page and press "Make admin" next to a member you trust.</p>
     {% for m in group.members if m.role == 'admin' %}
     <div>{{ ui.person_chip(m.user) }}</div>

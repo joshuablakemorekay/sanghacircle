@@ -8,7 +8,7 @@
 
   {% if incoming %}
   <div class="card">
-    <h3>Requests for you</h3>
+    <h2 class="card-title">Requests for you</h2>
     {% for c in incoming %}
     <div class="row-between">
       {{ ui.person_chip(c.requester) }}
@@ -22,7 +22,7 @@
   {% endif %}
 
   <div class="card">
-    <h3>In your circle ({{ friends|length }})</h3>
+    <h2 class="card-title">In your circle ({{ friends|length }})</h2>
     {% for person in friends %}
     <div class="row-between">
       {{ ui.person_chip(person) }}
@@ -35,7 +35,7 @@
 
   {% if outgoing %}
   <div class="card">
-    <h3>Waiting for a reply</h3>
+    <h2 class="card-title">Waiting for a reply</h2>
     {% for c in outgoing %}
     <div class="row-between">
       {{ ui.person_chip(c.addressee) }}
@@ -46,7 +46,7 @@
   {% endif %}
 
   <div class="card">
-    <h3>People you may know</h3>
+    <h2 class="card-title">People you may know</h2>
     {% for person in suggestions %}
     <div class="row-between">
       {{ ui.person_chip(person) }}

@@ -3,8 +3,9 @@
 {% block title %}Edit profile · SanghaCircle{% endblock %}
 {% block content %}
 <section class="narrow">
+  <h1 class="sr-only">Edit your profile</h1>
   <div class="card form photos">
-    <h1>Your photos</h1>
+    <h2 class="as-h1">Your photos</h2>
     {% for kind, label, help in [('avatar', 'Profile picture', 'Shown as a circle next to your name.'),
                                  ('cover', 'Cover photo', 'The wide banner at the top of your profile.')] %}
     <form method="post" action="{{ url_for('main.upload_photo') }}" enctype="multipart/form-data" class="photo-row">
@@ -23,7 +24,7 @@
 
   <form class="card form" method="post">
     {{ ui.csrf() }}
-    <h1>Your profile</h1>
+    <h2 class="as-h1">Your profile</h2>
     <label>Name <input name="display_name" value="{{ current_user.display_name }}" maxlength="120" required></label>
     <label>I am a…
       <select name="role">

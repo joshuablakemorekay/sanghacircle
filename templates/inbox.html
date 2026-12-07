@@ -20,7 +20,7 @@
   </div>
   {% if circle %}
   <div class="card">
-    <h3>Start a conversation</h3>
+    <h2 class="card-title">Start a conversation</h2>
     {% for person in circle %}
     <div class="row-between">{{ ui.person_chip(person) }}<a class="btn small ghost" href="{{ url_for('messages.thread', user_id=person.id) }}">Message</a></div>
     {% endfor %}
