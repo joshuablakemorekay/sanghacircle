@@ -1,75 +1,95 @@
 # SanghaCircle
 
-A social network for the Sangha (monks, nuns, lay Buddhists and friends), built so communities can keep in touch.
+**A private social network for Buddhist temples: monks, nuns, lay people and friends, all in one safe, invite-only community.**
 
-**Live:** https://sanghacircle.smoald.com (invite-only while in early testing)
+🌐 **Live:** https://sanghacircle.smoald.com (invite-only, currently in a trial at two UK temples)
 
-## What It Does
+> 📸 _Screenshot coming soon: the feed, a temple's group page and a private chat._
 
-- **Profiles and a feed.** Members share posts with everyone or just their circle. Instead of likes, people react with 🙏 Sādhu, 💛 Mettā or 🪷 Anumodanā, and can comment.
-- **Circles and messages.** Like Facebook friends: you send a request, they accept, and then you can message each other privately. Strangers can't cold-message anyone.
-- **Monastery groups and events.** Every monastery has its own group. Members pick their home monastery from an approved list, and groups can be "monastics only". Retreats, Kathina and dana needs go on a shared events board with Going/Interested.
-- **Temples helping temples.** Needs and offers of help from other temples are shown at the top of the events board, two temples can host an event together, and each temple's page says who to contact, what outside organisations it works with, and the Anumodanā (thanks) other temples have sent it. Temple admins share a private Temple contacts group, can start a community reflection (in the spirit of Pavāraṇā), and can thank the helpers of an event by name, temples included, in one click. These ideas come from Druskat and Wolff's research on the emotional intelligence of groups: good communities look outward as well as inward.
-- **A safe community.** People join with an invite code or wait for an admin to approve them. Members can report posts and people, or block someone so the two never see each other. Admins are emailed about every join request and report, and can remove content and suspend accounts. Forgotten passwords are reset by a one-use emailed link.
-- **Privacy first.** Joining shows someone is a Buddhist, which UK law treats as sensitive data. So sign-up asks for explicit consent, a plain-English privacy policy explains everything, and members can delete their own account at any time.
+## What I Built and Why
 
-## Built With
+I wanted a Facebook for the Sangha (the Buddhist community) that brings together "Monks, Nuns, Laywomen, Laymen, Even Wider society". So I built a small social network just for them: people join by invitation, every temple looks after its own members, and nobody can be messaged by a stranger.
 
-- **Python (Flask)**: the web framework (a pre-built toolkit that gives the project structure) that runs the site
-- **SQLAlchemy and Flask-Migrate (Alembic)**: talk to the database and record every change to its structure as a migration
-- **Flask-Login, Flask-WTF and Flask-Limiter**: handle logging in, protect forms, and limit login attempts
-- **Neon (PostgreSQL)**: the live database. SQLite is used on my own computer.
-- **Render**: hosts the live site (makes it available on the internet)
-- **pytest**: runs the automated tests
+It went from idea to a live site in two days, and the abbots of two temples have since given their blessing for a real trial.
 
-## Architecture
+## Features
 
-- `models.py` holds the database tables and the shared rules about them (who can see a post, what counts as a valid tradition, how to erase an account).
-- `routes/` has one blueprint (one area of the site) per file: `auth`, `main` (feed, profiles, circle), `groups`, `events`, `messages`, `admin`. Each file only deals with web requests and uses the rules in `models.py`.
-- `migrations/` records every change to the database structure, in order. Changes reach the live database safely when the app starts.
-- `templates/` and `static/` hold the pages and styling. The repeated bits (post card, person chip, pickers) are shared macros in `_macros.html`.
-- `drafts.py` writes the ready-made words for community reflections and thank-yous, and only offers them to people allowed to post them.
-- `starter_monasteries.py` holds the first 15 UK Thai temples and forest monasteries, added once to an empty site.
+- **Profiles and a feed.** Members post to everyone or just their circle. Instead of "likes", people react with 🙏 Sādhu, 💛 Mettā or 🪷 Anumodanā, and can comment.
+- **Profile pictures and cover photos.** Photos are shrunk, and the hidden location data phones add is removed before saving.
+- **Circles and private chat.** Like Facebook friends: send a request, they accept, then you can message privately. New replies appear without reloading the page.
+- **Temple groups and events.** Every temple has its own group, and groups can be "monastics only". Retreats, Kathina and dana (offerings) needs go on a shared events board with Going / Interested.
+- **Temple admins.** Each temple looks after its own people: invite codes that belong to the temple, and confirming who really is a monk, nun or novice.
+- **Temples helping temples.** Needs and offers of help between temples, events two temples host together, and Anumodanā (thanks) sent from one temple to another. These ideas come from Druskat and Wolff's research on emotionally intelligent groups: good communities look outward as well as inward.
+- **A safe community.** Invite codes or admin approval to join, reporting, blocking (both people disappear from each other's view), and admins are emailed about every join request and report.
+- **Privacy first.** Joining shows someone is Buddhist, which UK law treats as sensitive data. So sign-up asks for explicit consent, the privacy policy is in plain English, and members can delete their own account at any time.
 
-## How to Run It
+## Tech Stack
 
-1. Make a virtual environment: `py -3.12 -m venv .venv`
-2. Install the dependencies (the external libraries the project relies on): `.\.venv\Scripts\python.exe -m pip install -r requirements.txt pytest`
-3. Optional, to add made-up demo members and posts: `.\.venv\Scripts\python.exe seed.py`
-4. Start it: `.\.venv\Scripts\python.exe app.py`, then open http://127.0.0.1:5070
+- **Python + Flask**: the web framework that runs the site
+- **SQLAlchemy + Alembic (Flask-Migrate)**: database code and tracked structure changes
+- **Flask-Login, Flask-WTF, Flask-Limiter**: logins, protected forms, limited login attempts
+- **PostgreSQL on Neon**: the live database (SQLite on my computer)
+- **Pillow**: shrinks photos and strips location data
+- **Resend**: sends password-reset and admin emails
+- **Render + Cloudflare DNS**: hosting and the custom web address
+- **pytest**: 99 automated tests
+
+## How to Run It Locally
+
+You'll need **Python 3.12**. These commands are for Windows.
+
+1. Download the code: `git clone https://github.com/joshuablakemorekay/sanghacircle.git` then `cd sanghacircle`
+2. Make a virtual environment (a private space for this project's libraries): `py -3.12 -m venv .venv`
+3. Install the libraries: `.\.venv\Scripts\python.exe -m pip install -r requirements.txt pytest`
+4. Optional, add made-up demo members and posts: `.\.venv\Scripts\python.exe seed.py`
+5. Start it: `.\.venv\Scripts\python.exe app.py`, then open http://127.0.0.1:5070
 
 The demo accounts all use the password `password123` (for example `anando@example.com`). On a fresh database, the first account you register becomes the admin. On the live site, only the email in the `ADMIN_EMAIL` setting can claim admin.
 
+Run the tests with `.\.venv\Scripts\python.exe -m pytest`.
+
+## What I Learned
+
+- **A free tier's limits are part of the design.** Render's free database deletes itself after 30 days, so I moved to Neon before anyone joined. It's ordinary Postgres, so no code had to change.
+- **Measure before you optimise.** The feed was making 49 database queries per page. Loading the related data in batches cut it to 13, and a test now fails if a 20-post feed ever goes over 20.
+- **Safety and privacy are features, not paperwork.** Writing the data-protection impact assessment and online-safety risk assessments (in [`docs/`](docs/)) changed the app itself: messages limited to your circle, photo location stripping, and blocking that works both ways.
+
+## How It's Organised
+
+- `models.py`: the database tables and the shared rules about them (who can see a post, how to erase an account)
+- `routes/`: one blueprint (one area of the site) per file: `auth`, `main`, `groups`, `events`, `messages`, `admin`. Each only handles web requests and uses the rules in `models.py`
+- `migrations/`: every change to the database structure, in order, applied safely when the app starts
+- `templates/` and `static/`: the pages and styling, with repeated pieces shared in `_macros.html`
+- `drafts.py`: ready-made words for community reflections and thank-you posts
+- `starter_monasteries.py`: the first 15 UK Thai temples and forest monasteries, added once to an empty site
+
 ## Testing
 
-There are 99 automated tests: `.\.venv\Scripts\python.exe -m pytest`
-
-They cover:
-- joining rules: invite codes, approval, and only the right email claiming admin
-- privacy: consent at sign-up, circle-only posts, monastics-only groups, messages limited to your circle, and account erasure
-- profiles: only listed traditions and approved monasteries are accepted
-- security: login attempts are limited, and password reset links expire, work once and sign out other devices
-- safety: blocking hides people both ways, and admins and new members get the right emails
-- the database: migrations build the same tables as the models, and an older database is adopted with its data kept
-- performance: a feed of 20 posts must stay under 20 database queries
-- community: needs and offers between temples, hosting together, thanks between temples (never to your own), Temple contacts kept private to temple admins, and reflection and thank-you posts only offered to the right people
+The 99 tests cover:
+- **joining**: invite codes, approval, and only the right email claiming admin
+- **privacy**: consent at sign-up, circle-only posts, monastics-only groups, messages limited to your circle, account erasure
+- **security**: limited login attempts; reset links that expire, work once and sign out other devices
+- **safety**: blocking both ways, and the right emails to admins and new members
+- **the database**: migrations build the same tables as the models, and an older database is adopted with its data kept
+- **performance**: a 20-post feed stays under 20 database queries
+- **community**: help between temples, co-hosting, thanks (never to your own temple), and private Temple contacts
 
 ## Engineering Decisions
 
-- **Neon instead of Render's database or Cloudflare D1.** Render's free database expires after 30 days. Cloudflare's database is built for its own Workers, so using it would have meant rewriting the app. Neon is ordinary Postgres, so switching needed no code changes.
-- **Monasteries come from approved groups, not a big imported directory.** OpenStreetMap would have given thousands of entries, but with duplicates and closed temples. Approved groups keep the list clean and turn each monastery into a real community on the site.
-- **Messages only between people in each other's circle.** It's less open than Facebook, but nobody in a community that includes monastics can be messaged by a stranger.
-- **Migrations, not hand-written database patches.** The first version added new columns with its own startup code. Alembic records each change as a reviewable file and adopts the existing live database rather than rebuilding it.
-- **The database is in Frankfurt, next to the app server, not in London.** Visitors never talk to the database directly; the server does, several times a page. Keeping the two close makes every page faster.
+- **Neon instead of Render's database or Cloudflare D1.** Render's free database expires after 30 days. Cloudflare's database is built for its own Workers, so using it would have meant rewriting the app. Neon is ordinary Postgres.
+- **Temples come from approved groups, not a big imported directory.** OpenStreetMap would have given thousands of entries, with duplicates and closed temples. Approved groups keep the list clean and make each temple a real community.
+- **Messages only between people in each other's circle.** Less open than Facebook, but nobody in a community that includes monks and nuns can be messaged by a stranger.
+- **Migrations, not hand-written database patches.** The first version added columns with its own startup code. Alembic records each change as a reviewable file and adopted the existing live database rather than rebuilding it.
+- **The database sits in Frankfurt next to the app server, not in London.** Visitors never talk to the database directly; the server does, several times a page, so keeping them close makes every page faster.
 
 ## My Journey
 
-**26 October 2026: from idea to live site.** I wanted a Facebook for the Sangha that includes "Monks, Nuns, Laywomen, Laymen, Even Wider society". In two days it went from that idea to a live, invite-only site with groups, events, messages and 15 UK temples. I learned that a free tier's limits are part of the architecture: Render's database would have expired, so I moved to Neon before anyone joined. Then I ran an engineering pass: login limits, self-service account deletion, batched feed loading (49 queries down to 13), and proper Alembic migrations. Full entry in [JOURNAL.md](JOURNAL.md).
+The full story, from idea on 26 October 2026 to a live site two days later, is in [JOURNAL.md](JOURNAL.md).
 
 ## What's Next
 
-- **Accessibility checks.** Run automated accessibility tests on the main pages, and fix what they find.
-- **More traditions after launch.** Mahayana and Vajrayana can be added back to the traditions list when the community grows beyond Theravada.
+- **Accessibility checks**: automated accessibility tests on the main pages, and fixing what they find
+- **More traditions**: adding Mahayana and Vajrayana when the community grows beyond Theravada
 
 ## Copyright
 
