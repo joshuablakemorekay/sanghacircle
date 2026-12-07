@@ -2,7 +2,7 @@
 
 SanghaCircle is a private place online for our temple community to keep in touch: monks, nuns and lay supporters. You can share news, see what's happening at the temple, join groups, find events and send private messages. Only people who've been invited can see anything on it.
 
-This is a **trial**. For the first few weeks it's just two temples, **Wat Mahathat UK** and **Wat Buddhapadipa**, and your feedback will shape what happens next.
+This is a **trial**. For the first few weeks it's just two UK temples, and your feedback will shape what happens next.
 
 **Your invite code:** ______________________ (written in by hand. Each temple has its own code, and it's never printed or posted online.)
 

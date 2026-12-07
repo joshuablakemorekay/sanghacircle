@@ -20,15 +20,15 @@ Everything that must be done before SanghaCircle is promoted to the public.
 
 ## Temple pilot
 
-The trial runs at two temples: **Wat Mahathat UK** and **Wat Buddhapadipa**. I look after both as site admin for now.
+The trial runs at two UK temples: my own temple and a second Thai temple. I look after both as site admin for now.
 
 - [x] Ask the abbots to bless the trial. Both temples gave their blessing (confirmed 3 December 2026).
 - [x] Test every feature on my phone with a test account, then delete it.
   - Done 30 November 2026: a full test of a local copy (fixed three bugs), then a check on my iPhone of the live site, logged in as joshua@smoald.com (admin).
 - [x] Make one invite code per temple (6 December 2026), from each temple's "Look after this temple" page, 50 uses each.
   - The codes are **never written in this repo** or posted online. They're hand-written on the printed flyers.
-  - Tested on my phone the same day: the Wat Mahathat UK code let a test account straight in with the right home temple. The test account was then deleted.
-  - An earlier Wat Mahathat UK code with the note "Trial" was made by mistake. It was never shared. (There's no way to switch a code off yet.)
+  - Tested on my phone the same day: my temple's code let a test account straight in with the right home temple. The test account was then deleted.
+  - An earlier code for my temple with the note "Trial" was made by mistake. It was never shared. (There's no way to switch a code off yet.)
 - [x] Start a "SanghaCircle feedback" group (1 December 2026).
 - [x] Print the join flyers: A5 landscape, two per A4 sheet, ink-saving design, one version per temple (6 December 2026). The wording matches `docs/pilot/how-to-join.md`. The flyer builder is kept in OneDrive `SMOALD\sanghacircle\builders\flyer\`.
 - [ ] Write each temple's code on its flyers and hand them out in person.
@@ -39,7 +39,7 @@ The trial runs at two temples: **Wat Mahathat UK** and **Wat Buddhapadipa**. I l
 ## Site setup
 
 - [ ] Change `ADMIN_EMAIL` on Render to joshuablakemorekay@gmail.com, then sign up with it to claim admin.
-- [x] Confirm the name "Wat Mahathat UK" in `starter_monasteries.py`. Confirmed correct on 30 November 2026.
+- [x] Confirm my temple's name in `starter_monasteries.py`. Confirmed correct on 30 November 2026.
 - [x] Add password reset by email, so members who forget their password aren't locked out.
   - Live since 13 November 2026. A real reset email reached joshua@smoald.com and its link opened the reset form.
 

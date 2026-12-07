@@ -27,7 +27,7 @@ Live at **sanghacircle.smoald.com**, invite-only, with profiles, a feed, circles
 | # | What | Who | Status |
 |---|---|---|---|
 | 1 | Ask the abbot to bless the trial: agree that the temple is named on the site, and who is invited | Josh | Asked by email 1 December 2026; waiting for a reply |
-| 2 | Confirm the temple's name as shown on the site ("Wat Mahathat UK") | Josh | **Done** 30 November 2026 |
+| 2 | Confirm the temple's name as shown on the site | Josh | **Done** 30 November 2026 |
 | 3 | ICO data protection fee: ask my Senior Advisor (Part 2), then pay or record why not | Josh | Asked by email 1 December 2026; waiting on advisor |
 | 4 | Read and sign the four papers (Parts 4 to 7) | Josh | **Done** 1 December 2026 |
 
@@ -36,7 +36,7 @@ Live at **sanghacircle.smoald.com**, invite-only, with profiles, a feed, circles
 | # | What | Who | Status |
 |---|---|---|---|
 | 5 | Test every feature on my phone | Josh | **Done** 30 November 2026 |
-| 6 | Make the temple's invite code: Groups → Wat Mahathat UK → **Look after this temple** → about 30 uses. Write it on the join guide (Part 8) | Josh | To do |
+| 6 | Make the temple's invite code: Groups → my temple → **Look after this temple** → about 30 uses. Write it on the join guide (Part 8) | Josh | To do |
 | 7 | Start a "SanghaCircle feedback" group so people can say what's confusing or broken | Josh | **Done** 1 December 2026 |
 | 8 | When the abbot or a trusted helper has joined, press **Make admin** next to them on the temple's page and give them Part 9 | Josh | To do |
 | 9 | Warn people the first visit can take up to a minute (the free hosting sleeps) | In the guide | **Done** |
@@ -139,7 +139,7 @@ def build_pack(repo, terms_page, ico_text):
                    for n, (w, d) in enumerate(PARTS, 1))
     cover = (f"<section class='cover'><div class='tag'>SanghaCircle · Joshua Kay · {DATE}</div>"
              "<h1>Pilot launch pack</h1>"
-             "<p>Everything for the trial at Wat Mahathat UK in one place. This replaces the 30 November pack, "
+             "<p>Everything for the trial at my temple in one place. This replaces the 30 November pack, "
              "which was made before profile photos were added and the four papers were signed.</p>"
              "<table><thead><tr><th>Part</th><th>What it is</th><th>What to do with it</th></tr></thead>"
              f"<tbody>{rows}</tbody></table>"
@@ -166,13 +166,13 @@ def build_pack(repo, terms_page, ico_text):
 
 SHEET_STEPS = [
     ("Ask the abbot", "Get their blessing for a small trial at the temple. Asked by email on 1 December "
-     "2026: waiting for their reply. (The temple's name on the site, \"Wat Mahathat UK\", is confirmed.)", False),
+     "2026: waiting for their reply. (The temple's name on the site is confirmed.)", False),
     ("Ask my Senior Advisor about the ICO fee", "Asked by email on 1 December 2026: waiting for their reply. "
      "If they say pay, it's £47 a year by direct debit at ico.org.uk. The note is Part 2 of the pack.", False),
     ("Read and sign 4 papers", "Signed on 1 December 2026. The signed copy is <i>SanghaCircle Legal Papers "
      "(signed 1 December 2026).pdf</i>.", True),
     ("Try the site on my phone", "Done on 30 November 2026.", True),
-    ("Make the temple's invite code", "Groups → Wat Mahathat UK → <b>Look after this temple</b>. Make a code "
+    ("Make the temple's invite code", "Groups → my temple → <b>Look after this temple</b>. Make a code "
      "with about 30 uses. Everyone who uses it gets the temple as their home. Write it on the join guide "
      "(Part 8).", False),
     ("Start a feedback group", "Done on 1 December 2026: \"SanghaCircle feedback\" is under Groups, ready "
